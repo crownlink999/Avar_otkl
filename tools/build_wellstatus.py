@@ -127,6 +127,76 @@ def cmp_periods(dq, dw):
     return out
 
 
+# ---- «досье скважины»: длинные ряды % обводнённости / Qж / Ндин + события + тексты Well Status ----
+CARD_BASE = REP - dt.timedelta(days=730)
+CARD = {}
+CELLS = collections.defaultdict(lambda: [0, 0.0, 0.0, 0.0, 0])     # ячейка -> [скв., Σq·w, Σq, Σqн, работающих]
+_JUNK = re.compile(r'^[\d./\s?г]+$|^[ЯФМАИСОНД]$|^и$', re.I)
+_LAB = re.compile(r'^(\d{4,6})\s*мг/л$', re.I)
+
+
+def _off(d):
+    return (d - CARD_BASE).days
+
+
+def card_series(raw, lo, hi, keep):
+    d = wshist.to_dates(wshist.parse(raw, REP))
+    pts = {}
+    for x, rr in d:
+        if x >= CARD_BASE and x <= REP and lo <= rr['v'] <= hi:
+            pts[x] = rr['v']
+    ks = sorted(pts)[-keep:]
+    return d, ks, pts
+
+
+def pack(ks, pts):
+    if not ks:
+        return None
+    v = [pts[k] for k in ks]
+    v = [int(x) if x == int(x) else round(x, 1) for x in v]
+    dl = [_off(ks[0])] + [(ks[i] - ks[i - 1]).days for i in range(1, len(ks))]
+    return {'d': dl, 'v': v}
+
+
+def build_card(r, w):
+    out, evs = {}, []
+    for key, idx, lo, hi, keep in (('q', 41, 0.5, 3000, 100), ('wc', 38, 0, 100, 400), ('nd', 35, 1, 4000, 400)):
+        d, ks, pts = card_series(r[idx], lo, hi, keep)
+        pk = pack(ks, pts)
+        if pk:
+            out[key] = pk
+        for x, rr in d:
+            if x < CARD_BASE or x > REP:
+                continue
+            for e in rr['ev']:
+                e = e.strip()
+                if not e or _JUNK.match(e) or e in ('0', '0.0'):
+                    continue
+                m = _LAB.match(e)
+                e = 'мг/л:' + m.group(1) if m else e[:48]
+                nk = re.sub(r'\s+', '', e.lower())
+                if any(nk == k2 and abs(_off(x) - o2) <= 25 for o2, _, k2 in evs):
+                    continue
+                evs.append((_off(x), e, nk))
+    if evs:
+        out['ev'] = [[o, e] for o, e, _ in sorted(evs)][-40:]
+    for k, i, n in (('g', 66, 300), ('z', 85, 200), ('p', 92, 120)):
+        t = txt(r[i])
+        if t and t != '0':
+            out[k] = t[:n]
+    c = r[90]
+    if isinstance(c, (int, float)) and c:
+        out['c'] = int(c)
+    g = txt(r[47])
+    if g and g != '0':
+        gd = dte(r[46])
+        out['gs'] = [gd.isoformat() if gd else '', g[:300]]
+    k = txt(r[56])
+    if k and k != '0':
+        out['k'] = ('…' + k[-380:]) if len(k) > 380 else k
+    return out
+
+
 wells = []
 WH = {}
 for r in ws.iter_rows(min_row=5, max_col=95, values_only=True):
@@ -175,6 +245,14 @@ for r in ws.iter_rows(min_row=5, max_col=95, values_only=True):
             w['cm'] = cmp_periods(dated, hwc_all)
             WH[wid] = {'e': last[-1][0].isoformat(), 'q': [int(x['v']) if x['v'] == int(x['v']) else x['v'] for _, x in last],
                        'ev': ev, 'nd': [x['v'] for _, x in hdn], 'wc': [x['v'] for _, x in hwc]}
+    cd = build_card(r, w)
+    if cd:
+        CARD[wid] = cd
+    if cd.get('c'):
+        cc = CELLS[cd['c']]
+        cc[0] += 1
+        if cat in ('work', 'pe', 'reg', 'wet') and w.get('q') and w.get('w') is not None:
+            cc[1] += w['q'] * w['w']; cc[2] += w['q']; cc[3] += (w.get('n') or 0); cc[4] += 1
     wells.append(w)
 
 # ---- суточная история (Сводная таблица) ----
@@ -237,6 +315,10 @@ D = {'meta': {'date': REP.isoformat(), 'src': SRC.replace('\\', '/').split('/')[
 json.dump(D, open(OUT, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 import os
 json.dump({'meta': {'date': REP.isoformat()}, 'w': WH}, open(os.path.join(os.path.dirname(os.path.abspath(OUT)), 'wellhist.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+json.dump({'meta': {'date': REP.isoformat(), 'b': CARD_BASE.isoformat(),
+                    'cells': {str(k): [v[0], round(v[1] / v[2], 1) if v[2] else None, round(v[3], 1), v[4]] for k, v in CELLS.items()}},
+           'w': CARD}, open(os.path.join(os.path.dirname(os.path.abspath(OUT)), 'wellcard.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+print('wellcard: %d скв.' % len(CARD))
 
 # ---- самопроверка: итоги должны совпасть со строкой «текущий» Сводной таблицы ----
 tot_q = sum(w['q'] or 0 for w in wells)

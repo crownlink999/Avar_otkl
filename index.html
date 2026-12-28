@@ -1237,7 +1237,7 @@ function vLiq(){
 
 /* ======================= СКВАЖИНЫ (Well Status) ======================= */
 let WS=null, WSERR=null, WSLOAD=false;
-S.w={q:'',cat:'all',area:'all',prob:'fall',lim:40,per:'90',obj:'Общий',yo:'Общий'};
+S.w={q:'',cat:'all',area:'all',prob:'fall',lim:12,per:'90',obj:'Общий',yo:'Общий'};
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const CATN={work:'Работают',pe:'Периодические',idle:'Бездействие',rep:'Ремонт / ожидание / исследование',wet:'Обводнены',reg:'Регулирование',other:'Прочие'};
 const CATC={work:C.fact,pe:C.blue,idle:C.bad,rep:C.plan,wet:C.violet,reg:C.teal,other:C.grey};
@@ -1370,9 +1370,14 @@ function vWells(){
    kr('Нефть по скважинам',fmt(qn),'т/сут',[['По режиму (работающие)',fmt(pn)],['Фактически (работающие)',fmt(qnA)],['Отклонение от режима',sgn(dev,0)+' т',dev<0?'bad':'good']],'','Well Status: замеры скважин')+
    kr('Обводнённость',fmt(wcA,1),'%',[['По режиму',fmt(wcP,1)+' %'],['Отклонение',(wcA!=null&&wcP!=null?sgn(wcA-wcP,1):'—')+' п.п.',wcA>wcP?'bad':'good']],'','работающие скважины')+`</div>`;
   h+=`<div class="note">Фонд и жидкость — по сводке № 8; нефть и обводнённость — по замерам Well Status (методика отличается от «Добычи факт»). «По режиму» — расчётный дебит по технологическому режиму скважин.</div>`;
+  // поиск и список скважин (сразу под плитками)
+  const cats=Object.keys(CATN).map(k=>{const L=W.filter(w=>w.c===k);return {k,n:L.length,q:wSum(L,'n')}}).filter(x=>x.n);
+  const areas=[...new Set(W.map(w=>w.a))].filter(Boolean);
+  h+=`<div class="card"><h3>Все скважины</h3><input id="wQ" type="search" placeholder="Номер скважины, ГЗУ, статус…" value="${esc(S.w.q)}" style="width:100%;margin-top:10px;padding:11px 14px;border:1px solid var(--line);border-radius:12px;font:inherit;background:#fafbf9">
+   <div class="chips" id="wCat"><button class="cp ${S.w.cat==='all'?'on':''}" data-c="all">Все</button>${cats.map(x=>`<button class="cp ${S.w.cat===x.k?'on':''}" data-c="${x.k}">${CATN[x.k].split(' ')[0]} ${x.n}</button>`).join('')}</div>
+   <div class="chips" id="wAr" style="margin-top:-4px"><button class="cp ${S.w.area==='all'?'on':''}" data-a="all">Все зоны</button>${areas.map(a=>`<button class="cp ${S.w.area===a?'on':''}" data-a="${esc(a)}">${areaN(a)}</button>`).join('')}</div><div id="wL">${wListHtml()}</div></div>`;
   h+=vSections()+wFocus();
   // фонд
-  const cats=Object.keys(CATN).map(k=>{const L=W.filter(w=>w.c===k);return {k,n:L.length,q:wSum(L,'n')}}).filter(x=>x.n);
   h+=`<div class="card"><h3>Фонд по состоянию</h3><div class="sub">Нажмите строку — откроется список скважин</div>`+cats.map(x=>`<div data-cat="${x.k}" style="cursor:pointer">`+hbars([{t:CATN[x.k],s:`Qн ${fmt(x.q)} т/сут`,v:x.n,vs:'',c:CATC[x.k],hot:x.k==='idle'}])+'</div>').join('')+`</div>`;
   // зоны
   const ar=[...new Set(W.map(w=>w.a))].filter(Boolean).map(a=>{const L=A.filter(w=>w.a===a&&w.pn>0);return {a,t:areaN(a),n:L.length,d:wSum(L,'n')-wSum(L,'pn'),idle:W.filter(w=>w.a===a&&w.c==='idle').length}}).sort((x,y)=>x.d-y.d);
@@ -1386,11 +1391,6 @@ function vWells(){
   h+=wCands()+wYearly();
   // проблемы
   h+=`<div class="card"><h3>Что не так</h3><div class="chips" id="wProb">${PROBS.map(p=>`<button class="cp ${S.w.prob===p[0]?'on':''}" data-pr="${p[0]}">${p[1]}</button>`).join('')}</div><div id="wPrb">${wProbHtml()}</div></div>`;
-  // список
-  const areas=[...new Set(W.map(w=>w.a))].filter(Boolean);
-  h+=`<div class="card"><h3>Все скважины</h3><input id="wQ" type="search" placeholder="Номер скважины, ГЗУ, статус…" value="${esc(S.w.q)}" style="width:100%;margin-top:10px;padding:11px 14px;border:1px solid var(--line);border-radius:12px;font:inherit;background:#fafbf9">
-   <div class="chips" id="wCat"><button class="cp ${S.w.cat==='all'?'on':''}" data-c="all">Все</button>${cats.map(x=>`<button class="cp ${S.w.cat===x.k?'on':''}" data-c="${x.k}">${CATN[x.k].split(' ')[0]} ${x.n}</button>`).join('')}</div>
-   <div class="chips" id="wAr" style="margin-top:-4px"><button class="cp ${S.w.area==='all'?'on':''}" data-a="all">Все зоны</button>${areas.map(a=>`<button class="cp ${S.w.area===a?'on':''}" data-a="${esc(a)}">${areaN(a)}</button>`).join('')}</div><div id="wL">${wListHtml()}</div></div>`;
   return h; }
 
 function quickWell(id){ const w=WS&&WS.wells.find(x=>x.id===id); if(!w) return; const a=w.an||{}, ad=wAdvice(w);
@@ -1416,8 +1416,135 @@ function catSheet(k){ const L=WS.wells.filter(w=>w.c===k), idle=k==='idle', pot=
    <button class="cp on" data-flt="${k}" style="margin-top:10px;width:100%;padding:12px">Показать в списке «Скважины» →</button>`); }
 document.addEventListener('click',e=>{ const f=e.target.closest('[data-full]'); if(f){ showWell(f.dataset.full); return; }
   const t=e.target.closest('[data-w]'); if(t&&(S.tab!=='wells'||t.closest('#shB'))){ showWell(t.dataset.w); return; }
-  const c=e.target.closest('[data-flt]'); if(c){ S.w.cat=c.dataset.flt; S.w.lim=40; S.tab='wells'; closeSheet(); render(true); } });
-function showWell(id){ const w=WS.wells.find(x=>x.id===id); if(!w)return; if(!WH&&w.an){ ensureWH().then(()=>showWell(id)); return; }
+  const c=e.target.closest('[data-flt]'); if(c){ S.w.cat=c.dataset.flt; S.w.lim=12; S.tab='wells'; closeSheet(); render(true); } });
+/* ======================= ДОСЬЕ СКВАЖИНЫ (обводнённость, события, причины, план) ======================= */
+let WC=null, WCP=null;
+function ensureWC(){ if(WC) return Promise.resolve(WC); if(!WCP) WCP=fetch('data/wellcard.json?'+Date.now()).then(r=>{ if(!r.ok) throw 0; return r.json(); }).then(j=>(WC=j)).catch(()=>(WC={w:{},meta:{}})); return WCP; }
+const WDAY=864e5;
+const wcUnpack=s=>{ if(!s||!s.d) return []; let o=0; return s.d.map((d,i)=>{ o+=d; return {o,v:s.v[i]}; }); };
+const wcDate=o=>new Date(new Date(WC.meta.b).getTime()+o*WDAY);
+const wcMon=o=>{ const m=wcDate(o).toLocaleDateString('ru-RU',{month:'short',year:'numeric'}); return m.replace(' г.','').replace('.',''); };
+const wcVal=(pts,o)=>{ let r=null; for(const p of pts){ if(p.o<=o) r=p.v; else break; } return r; };
+const wcAvg=a=>a.reduce((s,p)=>s+p.v,0)/a.length;
+function wcEff(pts,o,win=40){ const b=pts.filter(p=>p.o<=o&&p.o>o-win), a=pts.filter(p=>p.o>o&&p.o<=o+win); if(!b.length||!a.length) return null; const x=wcAvg(b), y=wcAvg(a); return {b:x,a:y,d:y-x}; }
+function wcEvKind(t){ const s=t.toLowerCase();
+  if(/^мг\/л:/.test(s)) return 'lab';
+  if(/внс|пнс|впп|чзпв|закач|реж\.?\s?зак|\bзак\b/.test(s)){ if(/↑|ув\./.test(s)) return 'inj+'; if(/↓|ум\.|закр|ост/.test(s)) return 'inj-'; if(/пуск/.test(s)) return 'inj0'; return 'inj'; }
+  if(/ув\.?\s?(об|ч\/?к|чк|шт|ход)/.test(s)) return 'rpm+';
+  if(/ум\.?\s?(об|ч\/?к|чк|шт|ход)|сн\.шт/.test(s)) return 'rpm-';
+  if(/прс|пкрс|крс|опрс/.test(s)) return 'prs';
+  if(/откл|авар|ост\./.test(s)) return 'off';
+  return 'oth'; }
+const EVK={'inj+':['Закачка ↑','#1d6fb8'],'inj-':['Закачка ↓','#6db3e8'],'inj0':['ВНС пуск/закрытие','#2f8fa8'],'inj':['Нагнетательная','#2f8fa8'],'rpm+':['Обороты ↑','#e08a1e'],'rpm-':['Обороты ↓','#d9b730'],'prs':['Ремонт (ПРС)','#7a5bb5'],'off':['Отключение','#8a948e'],'lab':['Анализ воды','#16a3a3'],'oth':['Прочее','#b8c2bb']};
+const evTxt=t=>/^мг\/л:/.test(t)?'минерализация '+t.slice(5)+' мг/л':t;
+
+function wcEvChart(pts,ev,rep,pw){
+  const W=640,H=236,pl=34,pr=12,pt=12,pb=44,iw=W-pl-pr,ih=H-pt-pb, o0=pts[0].o, o1=Math.max(rep,pts[pts.length-1].o);
+  const X=o=>pl+(o-o0)/((o1-o0)||1)*iw, vs=pts.map(p=>p.v);
+  const mn=Math.max(0,Math.floor((Math.min(...vs,pw!=null?pw:100)-6)/10)*10), mx=100, Y=v=>pt+ih-(v-mn)/(mx-mn)*ih;
+  let g='';
+  for(let t=mn;t<=mx;t+=(mx-mn>50?20:10)) g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(t)}" y2="${Y(t)}" stroke="#e6ebe5"/><text x="${pl-5}" y="${Y(t)+4}" text-anchor="end">${t}</text>`;
+  const d0=wcDate(o0); let m=new Date(d0.getFullYear(),d0.getMonth()+1,1); const dB=new Date(WC.meta.b);
+  while(true){ const o=Math.round((m-dB)/WDAY); if(o>o1) break; if(m.getMonth()%3===0) g+=`<line x1="${X(o)}" x2="${X(o)}" y1="${pt}" y2="${pt+ih}" stroke="#eef2ed"/><text x="${X(o)}" y="${pt+ih+13}" text-anchor="middle">${m.toLocaleDateString('ru-RU',{month:'short'}).replace('.','')} ${String(m.getFullYear()).slice(2)}</text>`; m=new Date(m.getFullYear(),m.getMonth()+1,1); }
+  if(pw!=null) g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(pw)}" y2="${Y(pw)}" stroke="${C.plan}" stroke-dasharray="6 5" stroke-width="1.6"/><text x="${W-pr-2}" y="${Y(pw)-4}" text-anchor="end" fill="${C.plan}">по режиму ${fmt(pw)}%</text>`;
+  const ev2=ev.filter(e=>e.o>=o0&&e.o<=o1&&e.k!=='oth');
+  ev2.forEach(e=>{ if(e.k!=='off'&&e.k!=='lab') g+=`<line x1="${X(e.o)}" x2="${X(e.o)}" y1="${pt}" y2="${pt+ih}" stroke="${EVK[e.k][1]}" stroke-opacity=".28" stroke-width="1.2"/>`; });
+  let d='',first=true; pts.forEach(p=>{ d+=(first?'M':'L')+X(p.o).toFixed(1)+' '+Y(p.v).toFixed(1); first=false; });
+  g+=`<path d="${d}L${X(pts[pts.length-1].o)} ${Y(mn)}L${X(o0)} ${Y(mn)}Z" fill="${C.violet}" opacity=".10"/><path d="${d}" fill="none" stroke="${C.violet}" stroke-width="2.4" stroke-linejoin="round"/>`;
+  const lp=pts[pts.length-1]; g+=`<circle cx="${X(lp.o)}" cy="${Y(lp.v)}" r="4" fill="${C.violet}"/><text x="${X(lp.o)-6}" y="${Y(lp.v)-8}" text-anchor="end" font-weight="700" fill="${C.violet}">${fmt(lp.v)}%</text>`;
+  const ly=pt+ih+26; g+=`<line x1="${pl}" x2="${W-pr}" y1="${ly}" y2="${ly}" stroke="#dfe6df"/>`;
+  ev2.forEach(e=>{ g+=`<circle cx="${X(e.o)}" cy="${ly}" r="4.2" fill="${EVK[e.k][1]}" stroke="#fff" stroke-width="1"><title>${wcMon(e.o)} · ${esc(evTxt(e.t))}</title></circle>`; });
+  const used=[...new Set(ev2.map(e=>e.k))];
+  return `<div class="ch"><svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto"><g style="font-size:11px;fill:#6b7a72">${g}</g></svg></div><div class="lg">${[`<span><i style="background:${C.violet}"></i>Обводнённость, %</span>`].concat(used.map(k=>`<span><i style="background:${EVK[k][1]}"></i>${EVK[k][0]}</span>`)).join('')}</div>`; }
+
+function wellDossier(w,Cd){
+  const meta=WC.meta, rep=Math.round((new Date(meta.date)-new Date(meta.b))/WDAY);
+  const pts=wcUnpack(Cd.wc), nd=wcUnpack(Cd.nd), qs=wcUnpack(Cd.q);
+  const ev=(Cd.ev||[]).map(([o,t])=>({o,t,k:wcEvKind(t)}));
+  ev.forEach(e=>{ if(e.k!=='oth'&&e.k!=='lab'&&e.k!=='off') e.ef=wcEff(pts,e.o); });
+  const now=pts.length?pts[pts.length-1].v:w.w, nowV=w.w!=null?w.w:now;
+  const at=d=>wcVal(pts,rep-d), tr={d30:at(30),d90:at(90),d180:at(180),d365:at(365)};
+  const dl=k=>tr[k]!=null?nowV-tr[k]:null, d90=dl('d90'), d30=dl('d30');
+  const sev=d90==null?['n','Недостаточно данных','#8a948e']:d90>=10?['r','Быстрый рост обводнённости','#d1432f']:d90>=4?['a','Обводнённость растёт','#c98a12']:d90<=-4?['g','Обводнённость снижается','#0f7a5a']:['s','Обводнённость стабильна','#5b6a62'];
+  const year=ev.filter(e=>e.o>=rep-365), cnt=k=>year.filter(e=>e.k===k).length;
+  const injs=ev.filter(e=>e.k==='inj+'), rpms=ev.filter(e=>e.k==='rpm+'), prss=ev.filter(e=>e.k==='prs');
+  const hit=(a,th)=>a.filter(e=>e.ef&&e.ef.d>=th), known=a=>a.filter(e=>e.ef);
+  const vn={}; ev.forEach(e=>{ if(!/внс|пнс|впп/i.test(e.t)) return; const m=e.t.match(/(?:внс|пнс|впп)\s*-?\s*(\d+[а-яa-z]?)/i); if(m){ const k=m[0].replace(/[\s-]/g,'').toUpperCase(); vn[k]=(vn[k]||0)+1; } });
+  const vnames=Object.entries(vn).sort((a,b)=>b[1]-a[1]).slice(0,4);
+  const cell=Cd.c!=null?(meta.cells||{})[String(Cd.c)]:null;
+  const ex=e=>`${esc(evTxt(e.t))} (${wcMon(e.o)}): ${fmt(e.ef.b)} → ${fmt(e.ef.a)}% (${sgn(e.ef.d,0)} п.п.)`;
+  const why=[]; const worse=d90!=null&&d90>=3||(tr.d365!=null&&nowV-tr.d365>=8);
+  // 1. связь с закачкой
+  { const k=known(injs), h=hit(k,4); const zinf=/внс|впп|перекомп|влияни/i.test(Cd.z||w.inf||'');
+    if(k.length&&h.length&&(h.length/k.length>=.5||h.length>=2)) why.push({sc:3+(zinf?1:0),k:'inj',t:'Связь с закачкой нагнетательных',s:`После увеличения закачки обводнённость росла в ${h.length} из ${k.length} случаев. Примеры: ${h.sort((a,b)=>b.ef.d-a.ef.d).slice(0,2).map(ex).join('; ')}.`+(vnames.length?` Влияющие: ${vnames.map(x=>x[0]+' ('+x[1]+' изм.)').join(', ')}.`:'')});
+    else if(zinf&&worse) why.push({sc:2,k:'inj',t:'Возможно влияние нагнетательных',s:`В Well Status указана зона влияния: «${esc(Cd.z||w.inf)}».`+(vnames.length?` В истории изменения закачки: ${vnames.map(x=>x[0]+' ('+x[1]+' изм.)').join(', ')}.`:'')}); }
+  // 2. форсирование отбора
+  { const k=known(rpms), h=hit(k,4); if(k.length>=2&&h.length/k.length>=.5) why.push({sc:3,k:'rpm',t:'Форсирование отбора (увеличение оборотов/хода)',s:`После увеличения режима обводнённость росла в ${h.length} из ${k.length} случаев. Примеры: ${h.sort((a,b)=>b.ef.d-a.ef.d).slice(0,2).map(ex).join('; ')}.`});
+    else if(cnt('rpm+')>=3&&worse) why.push({sc:1,k:'rpm',t:'Частое увеличение режима',s:`За год обороты/ход увеличивали ${cnt('rpm+')} раз(а) при росте обводнённости — возможен конус обводнения.`}); }
+  // 3. скачок после ремонта
+  { const h=hit(known(prss),8); if(h.length) why.push({sc:3,k:'prs',t:'Скачок после ремонта',s:`${h.slice(0,2).map(ex).join('; ')}. Резкий рост после ПРС говорит о негерметичности колонны или новых перетоках.`}); }
+  // 4. ячейка
+  if(cell&&cell[1]!=null&&cell[3]>=3){ const dc=nowV-cell[1];
+    if(dc<=-12) why.push({sc:2,k:'cell',t:'Обводнена сильнее ячейки',s:`Ячейка ${Cd.c}: ${cell[0]} скв., средняя обводнённость ${fmt(cell[1])}%, у этой скважины ${fmt(nowV)}% — причина скорее локальная (ствол, интервал, перетоки), а не общая по ячейке.`});
+    else if(cell[1]>=88) why.push({sc:1,k:'cell',t:'Ячейка в целом обводнена',s:`Ячейка ${Cd.c}: ${cell[0]} скв., средняя обводнённость ${fmt(cell[1])}% — вода идёт по всей ячейке (промытые каналы, выработка запасов).`}); }
+  // 5. жидкость держится, нефть падает
+  if(qs.length>5&&tr.d90!=null){ const q1=last(qs).v, q0=(qs.filter(p=>p.o<=rep-80)||[]).slice(-1)[0]; if(q0&&Math.abs(q1-q0.v)/q0.v<=.12&&nowV-tr.d90>=4) why.push({sc:2,k:'liq',t:'Нефть падает за счёт воды, не притока',s:`Qж почти не изменилась (${fmt(q0.v)} → ${fmt(q1)} м³/сут), а обводнённость выросла — нефти стало меньше примерно на ${fmt(q1*(nowV-tr.d90)/100*.85,1)} т/сут.`}); }
+  // 6. предельная
+  if(nowV>=95) why.push({sc:2,k:'lim',t:'Предельная обводнённость',s:`${fmt(nowV)}% — при Qн ${fmt(w.n,1)} т/сут скважина близка к границе рентабельности.`});
+  // 7. рост без видимых событий
+  if(!why.length&&worse) why.push({sc:1,k:'nat',t:'Естественное обводнение / подъём ВНК',s:'Рост идёт плавно, связи с событиями (закачка, обороты, ремонты) в истории не видно — похоже на постепенное обводнение пласта.'});
+  why.sort((a,b)=>b.sc-a.sc);
+  // план
+  const plan=[], act=['work','pe','reg','wet'].includes(w.c), top=why.map(x=>x.k);
+  if(Cd.g&&Cd.g!=='0') plan.push(['Уже запланировано (Well Status, ГТМ)',esc(Cd.g)]);
+  if(top.includes('inj')) plan.push(['Закачка: согласовать с ЦДН/ППД',`Запросить режимы ${vnames.length?vnames.map(x=>x[0]).join(', '):'влияющих ВНС'} за последние 60 суток. При подтверждении связи — снизить закачку на одну ступень (≈10–20%) или перераспределить на соседние скважины ячейки. Контроль: замер и проба воды каждые 7–10 суток, решение через 30 суток.`]);
+  if(top.includes('rpm')&&act) plan.push(['Режим: снизить на 1 шаг',`Обороты/ход ${w.rpm!=null?'с '+fmt(w.rpm,1)+' до ≈'+fmt(w.rpm*.9,1):'на ≈10%'} — для контроля роста обводнённости.${w.sb!=null&&w.sb<10?' Погружение небольшое ('+fmt(w.sb)+' м), снижение режима этому только поможет.':''} Если Qн за 2 недели упадёт больше чем на 10% — вернуть прежний режим.`]);
+  if(top.includes('prs')||top.includes('cell')&&why.find(x=>x.k==='cell'&&x.sc>=2)) plan.push(['Найти источник воды: ГИС',`Расходометрия/термометрия и ОГК (акустический контроль цемента) для поиска заколонных перетоков и обводнённого интервала. При подтверждении — РИР / отсечение интервала. До этого — проба воды (минерализация, плотность) для сравнения с закачиваемой.`]);
+  if(top.includes('liq')) plan.push(['Не наращивать отбор жидкости','Рост Qж даёт воду, а не нефть. Режим держать по Qн, а не по Qж.']);
+  if(top.includes('lim')) plan.push(['Оценить рентабельность',`При Qн ${fmt(w.n,1)} т/сут и обводнённости ${fmt(nowV)}% сравнить затраты на подъём и подготовку воды с выручкой. Варианты: ограничение отбора, РИР, перевод в бездействие/под закачку.`]);
+  if(top.includes('nat')) plan.push(['Контроль и проба воды','Проба воды (минерализация) раз в месяц и контрольный замер; если рост продолжится 2 месяца подряд — ГИС и план РИР.']);
+  if(worse&&!plan.length) plan.push(['Контрольный замер и проба воды','Подтвердить обводнённость замером и лабораторной пробой, затем определить источник воды.']);
+  wAdvice(w).forEach(a=>plan.push([a[0],a[1]]));
+  return {pts,nd,qs,ev,nowV,tr,d30,d90,sev,year,cnt,why,plan,vnames,cell,rep};
+}
+
+function wellDossierHtml(w,Cd){
+  const D_=wellDossier(w,Cd), {pts,nd,qs,ev,nowV,tr,sev,year,cnt,why,plan,cell,rep}=D_;
+  const chipD=(l,v)=>v==null?'':`<span class="chip ${v>=4?'bad':v<=-4?'good':''}" style="margin-right:6px">${l}: ${sgn(v,0)} п.п.</span>`;
+  let h='';
+  // вердикт
+  h+=`<div class="card" style="border-left:5px solid ${sev[2]}"><h3 style="color:${sev[2]}">${sev[1]}</h3>
+   <div class="big num" style="font-size:30px">${fmt(nowV)}<small>%</small>${tr.d90!=null?` <small style="font-size:14px;color:var(--mut)">было ${fmt(tr.d90)}% 90 суток назад</small>`:''}</div>
+   <div style="margin-top:8px">${chipD('30 сут',D_.d30)}${chipD('90 сут',D_.d90)}${tr.d180!=null?chipD('180 сут',nowV-tr.d180):''}${tr.d365!=null?chipD('год',nowV-tr.d365):''}</div>
+   ${pts.length>1?`<div class="sub" style="margin-top:8px">За 2 года: минимум ${fmt(Math.min(...pts.map(p=>p.v)))}%, максимум ${fmt(Math.max(...pts.map(p=>p.v)))}%. Событий за год: ${['inj+','inj-','rpm+','rpm-','prs','off'].map(k=>[k,cnt(k)]).filter(x=>x[1]).map(x=>EVK[x[0]][0].toLowerCase()+' ×'+x[1]).join(', ')||'нет'}.</div>`:''}</div>`;
+  if(pts.length>1) h+=`<div class="card"><h3>Обводнённость и события</h3><div class="sub">Цветные точки внизу — события из истории Well Status; наведите/нажмите точку.</div>${wcEvChart(pts,ev,rep,w.pw)}<div class="note">Даты событий приблизительные: в Well Status значения записаны по порядку, без точных дат.</div></div>`;
+  // причины
+  h+=`<div class="card"><h3>Почему так: вероятные причины</h3>`+(why.length?`<div class="rec">${why.map((x,i)=>`<div class="rc"><span>${i+1}</span><div><b>${esc(x.t)}</b><div class="s" style="margin-top:2px">${x.s}</div></div></div>`).join('')}</div>`:`<div class="sub">${sev[0]==='g'||sev[0]==='s'?'Роста обводнённости не видно — причин для тревоги по воде нет.':'По имеющимся данным причину определить не удалось: нужны замер и проба воды.'}</div>`)+`<div class="note">Это примерная оценка по правилам: сравнивается обводнённость до и после событий в истории скважины. Перед мероприятиями подтвердить замером, пробой воды или ГИС.</div></div>`;
+  // нефть и жидкость
+  if(qs.length>5){ const qq=qs.slice(-90), lab=qq.map(p=>{const d=wcDate(p.o);return d.getDate()+'.'+String(d.getMonth()+1).padStart(2,'0')});
+    const oil=qq.map(p=>{ const wv=wcVal(pts,p.o); return wv!=null?+(p.v*(1-wv/100)*.85).toFixed(1):null; });
+    h+=`<div class="card"><h3>Жидкость и нефть</h3><div class="sub">Qн по замерам Qж и обводнённости (оценка). Если жидкость держится, а нефть падает — растёт вода.</div>${chart({labels:lab,tl:i=>lab[i],series:[{n:'Qж, м³/сут',c:C.blue,v:qq.map(p=>p.v),t:'area',d:0},{n:'Qн, т/сут (оценка)',c:C.fact,v:oil,t:'line',d:1}],h:190,xt:6,pl:40})}</div>`; }
+  // уровень
+  if(nd.length>3){ const nn=nd.slice(-40), lab=nn.map(p=>{const d=wcDate(p.o);return String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getFullYear()).slice(2)});
+    h+=`<div class="card"><h3>Динамический уровень</h3><div class="sub">Чем больше значение — тем глубже уровень жидкости. Глубина подвески насоса — пунктир: когда уровень подходит к ней, насос теряет подачу.</div>${chart({labels:lab,tl:i=>lab[i],series:[{n:'Ндин, м',c:C.teal,v:nn.map(p=>p.v),t:'area',d:0}].concat(w.pd?[{n:'Глубина подвески, м',c:C.plan,t:'line',dash:1,v:nn.map(()=>w.pd)}]:[]),h:180,xt:6,pl:44})}</div>`; }
+  // хронология
+  const tl=ev.filter(e=>e.o>=rep-420&&e.k!=='oth').slice().reverse().slice(0,18);
+  if(tl.length) h+=`<div class="card"><h3>История скважины</h3><div class="sub">События за последние 14 месяцев и что стало с обводнённостью через ~40 суток</div><div class="tw"><table><thead><tr><th>Когда</th><th>Событие</th><th>Обводн.</th></tr></thead><tbody>${tl.map(e=>`<tr><td class="nm" style="white-space:nowrap">${wcMon(e.o)}</td><td style="white-space:normal;text-align:left"><span class="pill" style="background:${EVK[e.k][1]}22;color:${EVK[e.k][1]};font-weight:700">${EVK[e.k][0]}</span> <span style="font-size:12.5px">${esc(evTxt(e.t))}</span></td><td class="num" style="white-space:nowrap">${e.ef?`<span class="${e.ef.d>=4?'bad':e.ef.d<=-4?'good':''}">${fmt(e.ef.b)}→${fmt(e.ef.a)}</span>`:'—'}</td></tr>`).join('')}</tbody></table></div></div>`;
+  // из Well Status
+  const rows=[];
+  if(Cd.c!=null) rows.push(['Ячейка',`№ ${Cd.c}`+(cell?` · ${cell[0]} скв., в работе ${cell[3]}, средняя обводнённость ${cell[1]!=null?fmt(cell[1])+'%':'—'}, Qн ${fmt(cell[2],0)} т/сут`:'')]);
+  if(Cd.z||w.inf) rows.push(['Зона влияния',esc(Cd.z||w.inf)]);
+  if(Cd.g&&Cd.g!=='0') rows.push(['ГТМ / план',esc(Cd.g)]);
+  if(Cd.gs) rows.push(['ГИС'+(Cd.gs[0]?' · '+Cd.gs[0].split('-').reverse().join('.'):''),esc(Cd.gs[1])]);
+  if(Cd.p) rows.push(['Приёмистость',esc(Cd.p)]);
+  const labs=ev.filter(e=>e.k==='lab'); if(labs.length) rows.push(['Анализы воды',labs.map(e=>wcMon(e.o)+': '+esc(e.t.slice(5))+' мг/л').join(' · ')]);
+  h+=`<div class="card"><h3>Из Well Status</h3>${rows.length?`<table><tbody>${rows.map(r=>`<tr><td style="vertical-align:top;white-space:nowrap">${r[0]}</td><td style="white-space:normal;text-align:left">${r[1]}</td></tr>`).join('')}</tbody></table>`:'<div class="sub">По этой скважине в Well Status нет записей о ГТМ, зоне влияния, ГИС и ячейке.</div>'}${Cd.k?`<details style="margin-top:8px"><summary><b>История ремонтов (КПРС)</b></summary><div class="sub" style="white-space:normal">${esc(Cd.k)}</div></details>`:''}</div>`;
+  // план
+  h+=`<div class="card"><h3>План мероприятий</h3>${plan.length?`<div class="rec">${plan.map((x,i)=>`<div class="rc"><span>${i+1}</span><div><b>${esc(x[0])}</b><div class="s" style="margin-top:2px">${x[0].indexOf('Уже запланировано')===0?x[1]:esc(x[1])}</div></div></div>`).join('')}</div>`:'<div class="sub">Замечаний нет: параметры в норме, мероприятий не требуется.</div>'}<div class="note">Рекомендации примерные: построены по правилам и истории событий Well Status, окончательное решение — за технологом.</div></div>`;
+  return h; }
+
+function showWell(id){ const w=WS.wells.find(x=>x.id===id); if(!w)return; if(!WC||(!WH&&w.an)){ if(!WC) openSheet(`<h3 style="font-size:19px;margin:6px 34px 4px 0">Скв. ${esc(w.id)}</h3><div class="sub" style="padding:30px 0;text-align:center">Загружаю историю скважины…</div>`); Promise.all([ensureWC(),w.an?ensureWH():0]).then(()=>showWell(id)); return; }
+  const Cd=WC.w&&WC.w[w.id];
   const dq=w.n!=null&&w.pn>0?w.n-w.pn:null, dw=w.w!=null&&w.pw!=null?w.w-w.pw:null;
   const kv=(a,b)=>`<div class="kc" style="padding:10px 12px"><div class="nm">${a}</div><div class="big num" style="font-size:19px">${b}</div></div>`;
   const hs=(t,a,col)=>a&&a.length>1?`<div class="card" style="margin:10px 0"><h3 style="font-size:13px">${t}</h3>${spark(a,null,col)}<div class="mt" style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--mut)"><span>${fmt(a[0],0)}</span><span>${fmt(last(a),0)}</span></div></div>`:'';
@@ -1441,14 +1568,14 @@ function showWell(id){ const w=WS.wells.find(x=>x.id===id); if(!w)return; if(!WH
    <tr><td>Последний ремонт</td><td>${fdate(w.wo)}</td></tr><tr><td>Замер Qж</td><td>${fdate(w.dq)}${w.lq!=null?` (${w.lq} дн. назад)`:''}</td></tr>
    <tr><td>Замер уровня</td><td>${fdate(w.dd)}${w.ld!=null&&w.ld>=0?` (${w.ld} дн. назад)`:''}</td></tr>
    <tr><td>Зона влияния</td><td style="white-space:normal">${esc(w.inf)||'—'}</td></tr></tbody></table></div>
-   ${acard}${hcard||hs('Qж, последние замеры',w.hq,C.fact)}${hs('Динамический уровень, м',w.hd,C.blue)}${hs('Обводнённость, %',w.hw,C.violet)}`); }
+   ${Cd&&(Cd.wc||Cd.ev)?wellDossierHtml(w,Cd):acard+(hcard||hs('Qж, последние замеры',w.hq,C.fact))+hs('Динамический уровень, м',w.hd,C.blue)+hs('Обводнённость, %',w.hw,C.violet)}`); }
 function bindWells(){ const v=$('#view'), keep=()=>{const y=scrollY;render();scrollTo(0,y)};
   v.onclick=e=>{ const t=e.target.closest('[data-w]'); if(t) showWell(t.dataset.w); };
   const on=(sel,att,fn)=>v.querySelectorAll(sel+' button').forEach(b=>b.addEventListener('click',()=>{fn(b.dataset[att]);keep()}));
   on('#wPer','p',x=>S.w.per=x); on('#wObj','o',x=>S.w.obj=x); on('#wProb','pr',x=>S.w.prob=x); on('#wYo','yo',x=>S.w.yo=x);
-  on('#wCat','c',x=>{S.w.cat=x;S.w.lim=40}); on('#wAr','a',x=>{S.w.area=x;S.w.lim=40});
-  v.querySelectorAll('[data-cat]').forEach(b=>b.addEventListener('click',()=>{S.w.cat=b.dataset.cat;S.w.lim=40;catSheet(b.dataset.cat)}));
-  const q=$('#wQ'); if(q) q.addEventListener('input',()=>{S.w.q=q.value;S.w.lim=40;$('#wL').innerHTML=wListHtml();bindMore()});
+  on('#wCat','c',x=>{S.w.cat=x;S.w.lim=12}); on('#wAr','a',x=>{S.w.area=x;S.w.lim=12});
+  v.querySelectorAll('[data-cat]').forEach(b=>b.addEventListener('click',()=>{S.w.cat=b.dataset.cat;S.w.lim=12;catSheet(b.dataset.cat)}));
+  const q=$('#wQ'); if(q) q.addEventListener('focus',()=>{ensureWC()},{once:true}); if(q) q.addEventListener('input',()=>{S.w.q=q.value;S.w.lim=12;$('#wL').innerHTML=wListHtml();bindMore()});
   v.querySelectorAll('#wFp button').forEach(b=>b.addEventListener('click',()=>{S.w.fp=b.dataset.fp;S.w.fl=15;keep()}));
   v.querySelectorAll('#wFk button').forEach(b=>b.addEventListener('click',()=>{S.w.fk=b.dataset.fk;S.w.fl=15;keep()}));
   const fm=$('#wFmore'); if(fm) fm.onclick=()=>{S.w.fl+=30;keep()};
