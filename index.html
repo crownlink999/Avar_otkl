@@ -1542,7 +1542,7 @@ function vWellsSvod(){
   const sel=rows.find(r=>r.k===S.svk)||rows[0], dtl=S.svm==='d';
   const chips=rows.map(r=>`<button class="cp ${r.k===sel.k?'on':''}" data-svk="${r.k}">${r.t.replace(' (парковая)','').replace(' (без регенерации)','').replace(' (ожидание ПРС)','').replace(' (факт)','')}${['idle','tx','tg'].includes(r.k)?'':''}</button>`).join('');
   let ch='';
-  if(!dtl){ const cs=cols.filter(c=>c.kind!=='day'), lab=cs.map(c=>c.kind==='avg'?'дек (ср.)':c.t), vals=cs.map(c=>v(sel,c)), dv=sel.d;
+  if(!dtl){ const cs=(dayMode?svCols():cols).filter(c=>c.kind!=='day'), lab=cs.map(c=>c.kind==='avg'?'дек (ср.)':c.t), vals=cs.map(c=>v(sel,c)), dv=sel.d;
     ch=chart({labels:lab,tl:i=>lab[i],series:[{n:sel.t,c:C.blue,v:vals,t:'area',d:dv}],h:220,xt:9,pl:52,zero:false}); }
   else { const cm=dayMode?dm:M, cur=svWin(sel.k,cm), pm=cm>1?svDaily(sel.k,cm-1):null, n=Math.max(cur.length,28), lab=Array.from({length:n},(_,i)=>String(i+1));
     const mk=a=>lab.map((_,i)=>a&&svNum(a[i])&&(a[i]>0)?a[i]:null);
