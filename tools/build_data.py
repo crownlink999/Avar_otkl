@@ -668,7 +668,8 @@ def main():
     sf = wb8['Доб.фонд']
     rows = find_month_rows(sf, 1, MONTHS_KK)
     fund_p = {}
-    offs = {'exploit': 2, 'active': 5, 'bd': 8, 'develop': 9, 'working': 10, 'idle': 14, 'idleLiquid': 15, 'idleOil': 16}
+    offs = {'exploit': 2, 'active': 5, 'bd': 8, 'develop': 9, 'working': 10, 'idle': 14, 'idleLiquid': 15, 'idleOil': 16,
+            'idleTx': 17, 'idleTxLiq': 20, 'idleTxOil': 21, 'idleTg': 22, 'idleTgLiq': 25, 'idleTgOil': 26}   # тех. (522,525,526) и технолог. (527,530,531) простой
     for m in range(1, month + 1):
         st = rows[m]
         fund_p[m] = {k: trim(row_vals(sf, st + o, 4, 31)) for k, o in offs.items()}
@@ -1011,6 +1012,40 @@ def main():
             RS[dkey] = ent
         json.dump(RS, open(rs_p, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'), sort_keys=True)
     D['reasons'] = RS
+    # количество бригад (рапорт № 9, «Итого: ПУ») - копим по датам (за месяц в рапорте нет)
+    try:
+        cr_p = os.path.join(os.path.dirname(PLAN_FILE), 'crews.json')
+        try:
+            CR = json.load(open(cr_p, encoding='utf-8'))
+        except Exception:
+            CR = {}
+        if dkey:
+            for row_ in r9.iter_rows(min_row=20, max_row=40, min_col=10, max_col=22):
+                lb_ = next((str(c_.value) for c_ in row_ if isinstance(c_.value, str) and re.match(r'^\s*Итого:?\s*ПУ', c_.value, re.I)), None)
+                if lb_:
+                    v_ = next((c_.value for c_ in row_ if isinstance(c_.value, (int, float)) and not isinstance(c_.value, bool)), None)
+                    if v_ is not None:
+                        CR[dkey] = int(v_)
+                    break
+            json.dump(CR, open(cr_p, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'), sort_keys=True)
+        D['crews'] = CR
+    except Exception as e_:
+        D['crews'] = {}
+        print('crews: не прочитано:', e_)
+    # потери нефти от снижающего фонда по дням: -(Qн «снижающие -1,5т и больше» + «до -1,5т»)
+    try:
+        wsn = wb8['Динамика по снижающего фонда']
+        SN = {}
+        for row_ in wsn.iter_rows(min_row=4, max_col=8):
+            d_ = row_[0].value
+            if hasattr(d_, 'year') and d_.year == D['meta']['year']:
+                a_, b_ = row_[3].value, row_[6].value
+                if isinstance(a_, (int, float)) and isinstance(b_, (int, float)):
+                    SN.setdefault(d_.month, {})[d_.day] = round(-(a_ + b_))
+        D['snizh'] = {m_: [dd_.get(i_) for i_ in range(1, max(dd_) + 1)] for m_, dd_ in SN.items()}
+    except Exception as e_:
+        D['snizh'] = {}
+        print('снижающий фонд: не прочитан:', e_)
     # пуск и остановка скважин по дням (лист «пуск и остановка скв.»): история с 1 января
     try:
         ws_ps = wb9['пуск и остановка скв.']
@@ -1082,7 +1117,7 @@ def main():
 
     for key in ('fundProd', 'fundInj', 'idleProd', 'idleInj', 'inj', 'volgaBal', 'ozpvBal', 'chem'):
         cut(D[key])
-    for key in ('exploit', 'active', 'bd', 'develop', 'working', 'idle', 'idleLiquid', 'idleOil'):
+    for key in ('exploit', 'active', 'bd', 'develop', 'working', 'idle', 'idleLiquid', 'idleOil', 'idleTx', 'idleTxLiq', 'idleTxOil', 'idleTg', 'idleTgLiq', 'idleTgOil'):
         del D['fundProd'][month][key][day:]
     for g in D['gens'].values():
         cut(g)

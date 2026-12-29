@@ -209,6 +209,17 @@ td.nm{font-weight:700;white-space:normal;min-width:130px;max-width:210px}
 .sc.dn{border-color:#f0b9b0;background:var(--badbg,#fdf0ee)}.sc.up{border-color:#bfe3d1}
 tr.tot td{font-weight:800;border-top:2px solid var(--line);background:var(--card2,#f3f6f4)}tr.gh td{background:var(--card2,#f3f6f4);font-size:12px}
 .hinfo .sub{text-align:center}
+.svw{margin:10px -6px 0;padding:0 6px;overflow-x:auto}
+.svt{border-collapse:separate;border-spacing:0;min-width:1180px;width:100%}
+.svt th,.svt td{padding:7px 9px;font-size:12.5px;white-space:nowrap;border-bottom:1px solid var(--line);text-align:right}
+.svt th{font-size:11.5px;color:var(--mut);font-weight:700;position:sticky;top:0;background:var(--card)}
+.svt th small{display:block;font-weight:500;font-size:10px;color:var(--dim)}
+.svt .svf{position:sticky;left:0;z-index:2;background:var(--card);text-align:left;white-space:normal;min-width:138px;max-width:138px;font-size:12px;line-height:1.25;box-shadow:1px 0 0 var(--line)}
+.svt td.svf{font-weight:700}
+.svt .svd{background:#fff7e3}.svt .svd2{background:#eef5f0;font-weight:800}
+.svt tr.svs td{background:#e6efe9;font-weight:800;font-size:11px;letter-spacing:.4px;text-transform:uppercase;color:#456;text-align:left;position:static}
+.svt td.mut{color:var(--dim)}
+.svt .cpi.row{display:none}
 </style>
 </head>
 <body>
@@ -1348,7 +1359,7 @@ function wFocus(){ const per=S.w.fp, all=wFocusList(), L=all.filter(x=>S.w.fk===
    <div class="tw"><table><thead><tr><th>Скв. / ГЗУ</th><th>Qж, м³</th><th>Обв., %</th><th>Нефть</th></tr></thead><tbody>${L.slice(0,S.w.fl).map(fRow).join('')}</tbody></table></div>
    ${L.length>S.w.fl?`<button class="cp" id="wFmore" style="width:100%;padding:10px;margin-top:6px">Показать ещё (${L.length-S.w.fl})</button>`:''}
    <div class="note">Сравнение: последний замер против замера ${FPN[per].replace('за ','').replace('с начала месяца','на начало месяца')}. Нефть ≈ Qж × (1−обв.) × 0,85. Скважины, ожидающие ПРС/КРС, сюда не входят — они в «Простоях». Нажмите скважину — карточка с причиной и рекомендациями.</div></div>`; }
-function vWells(){
+function vWells0(){
   if(!WS){ if(!WSLOAD)loadWS(); return `<div class="empty">${WSERR?'Нет данных Well Status (data/wellstatus.json). Он появится после первой отправки файла с рабочего ПК.':'Загрузка скважин…'}</div>`; }
   const W=WS.wells, A=wAct(), tot=W.length;
   const qj=wSum(W,'q'), qn=wSum(W,'n'), pn=wSum(A.filter(w=>w.pn>0),'pn'), qnA=wSum(A.filter(w=>w.pn>0),'n');
@@ -1393,6 +1404,112 @@ function vWells(){
   h+=`<div class="card"><h3>Что не так</h3><div class="chips" id="wProb">${PROBS.map(p=>`<button class="cp ${S.w.prob===p[0]?'on':''}" data-pr="${p[0]}">${p[1]}</button>`).join('')}</div><div id="wPrb">${wProbHtml()}</div></div>`;
   return h; }
 
+/* ======================= СКВАЖИНЫ → СВОД (таблица «Динамика простоя» по месяцам) ======================= */
+const svMon=m=>D.meta.months[m-1], svSh=m=>svMon(m).slice(0,3).toLowerCase(), svGen=m=>MG[m-1];
+S.ws='s'; S.sv25=0; S.svk='oil'; S.svm='m'; S.svb=10;
+const SV25={m:['сен 25','окт 25','ноя 25','дек 25'],oil:[5793,5699,5738,5625],liq:[75870,76155,76415,76799],wc:[92.36,92.52,92.49,92.68],work:[2873,2887,2893,2865],prs:[18,17,18,19],prsL:[39,38,41,47],oprs:[51,27,21,31],oprsL:[55,36,30,42],crews:[24,25,25,25],sn:[995,814,975,1140]};
+const SV_CREWS26=[25,24,24,23,24,24,24,24,24,24,24];   // янв–ноя 2026 из «Книги 1»; декабрь копится по ежедневным рапортам № 9
+const SVR=[
+ {k:'oil',t:'Суточная добыча нефти (парковая)',u:'т/сут',d:0,dir:1,k25:'oil'},
+ {k:'liq',t:'Суточная добыча жидкости (без регенерации)',u:'м³/сут',d:0,dir:1,k25:'liq'},
+ {k:'wc',t:'Средняя обводнённость',u:'%',d:2,dir:-1,k25:'wc'},
+ {k:'work',t:'Работающий фонд',u:'скв.',d:0,dir:1,k25:'work'},
+ {k:'prs',t:'Кол-во ПРС',u:'скв.',d:0,dir:-1,k25:'prs'},
+ {k:'prsL',t:'Потери ПРС',u:'т/сут',d:1,loss:1,k25:'prsL'},
+ {k:'oprs',t:'Кол-во ОПРС (ожидание ПРС)',u:'скв.',d:0,dir:-1,k25:'oprs'},
+ {k:'oprsL',t:'Потери ОПРС',u:'т/сут',d:1,loss:1,k25:'oprsL'},
+ {sec:'Всего в простое'},
+ {k:'idle',t:'Скважин в простое',u:'скв.',d:0,dir:-1},
+ {k:'idleL',t:'Потери жидкости',u:'м³/сут',d:0,loss:1},
+ {k:'idleO',t:'Потери нефти',u:'т/сут',d:1,loss:1},
+ {sec:'Технический простой'},
+ {k:'tx',t:'Скважин',u:'скв.',d:0,dir:-1},
+ {k:'txL',t:'Потери жидкости',u:'м³/сут',d:0,loss:1},
+ {k:'txO',t:'Потери нефти',u:'т/сут',d:1,loss:1},
+ {sec:'Технологический простой'},
+ {k:'tg',t:'Скважин',u:'скв.',d:0,dir:-1},
+ {k:'tgL',t:'Потери жидкости',u:'м³/сут',d:0,loss:1},
+ {k:'tgO',t:'Потери нефти',u:'т/сут',d:1,loss:1},
+ {sec:'Ремонтные бригады и снижающий фонд'},
+ {k:'crews',t:'Количество бригад КПРС (факт)',u:'ед.',d:0,dir:0,k25:'crews'},
+ {k:'sn',t:'Потери нефти от снижающего фонда',u:'т/сут',d:0,loss:1,k25:'sn'}
+];
+const svIP=(m,l,f)=>{ const x=((D.idleProd||{})[m]||[]).find(a=>a.l===l); return x?x[f]:null; };
+function svDaily(k,m){ const F=(D.fundProd||{})[m]||{}, L=((D.liq||{})[m]||{})['ИТОГО']||{};
+  switch(k){
+   case 'oil': return ((D.series.oil.daily)||{})[m]; case 'liq': return L.noreg; case 'kor': return L.kor; case 'work': return F.working;
+   case 'prs': return svIP(m,'в ПРС','w'); case 'prsL': return svIP(m,'в ПРС','q'); case 'oprs': return svIP(m,'Ожидание ПРС','w'); case 'oprsL': return svIP(m,'Ожидание ПРС','q');
+   case 'idle': return F.idle; case 'idleL': return F.idleLiquid; case 'idleO': return F.idleOil;
+   case 'tx': return F.idleTx; case 'txL': return F.idleTxLiq; case 'txO': return F.idleTxOil; case 'tg': return F.idleTg; case 'tgL': return F.idleTgLiq; case 'tgO': return F.idleTgOil;
+   case 'sn': return (D.snizh||{})[m]; case 'crews': { const y=D.meta.year, n=new Date(y,m,0).getDate(), c=D.crews||{}; return Array.from({length:n},(_,i)=>c[y+'-'+String(m).padStart(2,'0')+'-'+String(i+1).padStart(2,'0')]); } }
+  return null; }
+const svDim=m=>new Date(D.meta.year,m,0).getDate();
+const svNum=x=>typeof x==='number'&&!isNaN(x);
+function svWin(k,m){ const a=svDaily(k,m); if(!a) return []; const n=m<D.meta.month?svDim(m):D.meta.day; return a.slice(0,n); }
+function svAvg(k,m){ if(k==='crews'&&m<D.meta.month) return SV_CREWS26[m-1]!=null?SV_CREWS26[m-1]:null;
+  if(k==='wc'){ const o=svAvg('oil',m), r=svAvg('kor',m); return o!=null&&r?(r-o)/r*100:null; }
+  const a=svWin(k,m).filter(x=>svNum(x)&&x>0); return a.length?a.reduce((s,x)=>s+x,0)/a.length:null; }
+function svDay(k,m){ if(k==='wc'){ const o=svDay('oil',m), r=svDay('kor',m); return o!=null&&r?(r-o)/r*100:null; }
+  const a=svDaily(k,m); if(!a) return null; for(let i=Math.min(D.meta.day,a.length)-1;i>=0;i--) if(svNum(a[i])&&a[i]>0) return a[i]; return null; }
+function svCols(){ const y=D.meta.year, M=D.meta.month, cols=[];
+  if(S.sv25) SV25.m.forEach((t,i)=>cols.push({t,y25:i,kind:'h'}));
+  for(let m=1;m<M;m++) cols.push({t:svSh(m)+' '+String(y).slice(2),m,kind:'m'});
+  cols.push({t:'дек',m:M,kind:'avg',h:`${svMon(M)}: среднее 1–${D.meta.day}`}); cols.push({t:'день',m:M,kind:'day',h:`${D.meta.day} ${svGen(M)}`});
+  return cols; }
+function svVal(r,c){ if(c.kind==='h'){ if(!r.k25) return null; const a=SV25[r.k25]; return a?a[c.y25]:null; }
+  if(c.kind==='day') return svDay(r.k,c.m);
+  return svAvg(r.k,c.m); }
+const svFmt=(v,r)=>v==null?'—':fmt(v,r.d);
+const svDev=(r,cur,base)=>{ if(cur==null||base==null) return null; return r.loss?base-cur:cur-base; };
+const svCls=(r,v)=>{ if(v==null||Math.abs(v)<Math.pow(10,-r.d)/2) return ''; if(r.loss) return v>0?'good':'bad'; if(r.dir===1) return v>0?'good':'bad'; if(r.dir===-1) return v>0?'bad':'good'; return ''; };
+function vWellsSvod(){
+  const M=D.meta.month, cols=svCols(), baseCol=cols.find(c=>c.kind==='m'&&c.m===S.svb)||cols.find(c=>c.kind==='m');
+  const rows=SVR.filter(r=>r.k), bs=baseCol?baseCol.m:null;
+  const dayC=cols[cols.length-1], avgC=cols[cols.length-2];
+  const v=(r,c)=>svVal(r,c);
+  const dd=D.meta.day, dtxt=`${dd} ${svGen(M)}`;
+  // плитки: где падение
+  const R=k=>SVR.find(r=>r.k===k);
+  const prev=cols.filter(c=>c.kind==='m').slice(-1)[0];
+  const tile=(k,nm)=>{ const r=R(k), x=v(r,dayC), p=prev?v(r,prev):null, d=svDev(r,x,p), cl=svCls(r,d);
+    return `<div class="kc"><div class="nm"><span>${nm}</span></div><div class="big num">${svFmt(x,r)}<small>${r.u}</small></div><div class="pl">${prev&&p!=null?`<span class="chip ${cl}">${d==null?'':sgn(d,r.d)}</span> к среднему за ${svMon(prev.m).toLowerCase()}`:''}</div></div>`; };
+  const tiles=`<div class="grid g4">${tile('oil','Нефть, '+dtxt)}${tile('liq','Жидкость')}${tile('work','Работающий фонд')}${tile('idle','Всего в простое')}</div>`;
+  // вывод словами
+  const T=(k)=>{ const r=R(k); const x=v(r,dayC), p=prev?v(r,prev):null; return svDev(r,x,p); };
+  const dO=(()=>{ const r=R('oil'); return svDev(r,v(r,dayC),prev?v(r,prev):null); })();
+  let say='';
+  if(dO!=null){ const parts=[]; const w=T('work'), id=T('idle'), op=T('oprs'), opL=T('oprsL'), sn=T('sn');
+    if(w!=null&&w<-5) parts.push(`работающий фонд ${sgn(w,0)} скв.`); if(id!=null&&id<-5) parts.push(`простой вырос на ${fmt(-id,0)} скв. (из них ожидание ПРС ${sgn(op,0)})`);
+    if(opL!=null&&opL<-10) parts.push(`потери ОПРС выросли на ${fmt(-opL,0)} т/сут`); if(sn!=null&&sn<-80) parts.push(`снижающий фонд даёт ещё ${fmt(-sn,0)} т/сут потерь`);
+    say=`<div class="note" style="border-left:4px solid ${dO<-50?'#d1432f':dO>50?'#0f7a5a':'#c98a12'}"><b>Нефть ${dtxt}: ${sgn(dO,0)} т/сут</b> к среднему за ${prev?svMon(prev.m).toLowerCase():'прошлый месяц'}.${parts.length?' Что изменилось: '+parts.join('; ')+'.':''}</div>`; }
+  // таблица
+  const th=cols.map(c=>`<th class="${c.kind==='avg'||c.kind==='day'?'svd':''}" ${c.h?`title="${esc(c.h)}"`:''}>${c.kind==='day'?`${dd}.${String(M).padStart(2,'0')}<small>за день</small>`:c.kind==='avg'?`дек<small>ср. 1–${dd}</small>`:c.t}</th>`).join('');
+  const body=SVR.map(r=>{ if(r.sec) return `<tr class="svs"><td colspan="${cols.length+4}">${r.sec}</td></tr>`;
+    const xd=v(r,dayC), xa=v(r,avgC), b=baseCol?v(r,baseCol):null, d1=svDev(r,xd,b), d2=svDev(r,xa,b);
+    return `<tr><td class="nm svf">${r.t}<small class="mut" style="display:block;font-weight:500">${r.u}</small></td>${cols.map(c=>{ const x=v(r,c); return `<td class="num ${c.kind==='avg'||c.kind==='day'?'svd':''}${c.kind==='h'?' mut':''}">${svFmt(x,r)}</td>`; }).join('')}<td class="num svd2 ${svCls(r,d1)}">${d1==null?'—':sgn(d1,r.d)}</td><td class="num svd2 ${svCls(r,d2)}">${d2==null?'—':sgn(d2,r.d)}</td></tr>`; }).join('');
+  const bchips=cols.filter(c=>c.kind==='m').map(c=>`<button class="cp ${c.m===bs?'on':''}" data-svb="${c.m}">${svSh(c.m)}</button>`).join('');
+  // график
+  const sel=rows.find(r=>r.k===S.svk)||rows[0], dtl=S.svm==='d';
+  const chips=rows.map(r=>`<button class="cp ${r.k===sel.k?'on':''}" data-svk="${r.k}">${r.t.replace(' (парковая)','').replace(' (без регенерации)','').replace(' (ожидание ПРС)','').replace(' (факт)','')}${['idle','tx','tg'].includes(r.k)?'':''}</button>`).join('');
+  let ch='';
+  if(!dtl){ const cs=cols.filter(c=>c.kind!=='day'), lab=cs.map(c=>c.kind==='avg'?'дек (ср.)':c.t), vals=cs.map(c=>v(sel,c)), dv=sel.d;
+    ch=chart({labels:lab,tl:i=>lab[i],series:[{n:sel.t,c:C.blue,v:vals,t:sel.loss||sel.dir===-1?'bar':'area',d:dv,cf:(x,i)=>cs[i].kind==='avg'?C.plan:cs[i].kind==='h'?C.grey:C.blue}],h:220,xt:9,pl:48,zero:sel.k!=='oil'&&sel.k!=='liq'&&sel.k!=='work'&&sel.k!=='wc'}); }
+  else { const cur=svWin(sel.k,M), pm=M>1?svDaily(sel.k,M-1):null, n=Math.max(cur.length,28), lab=Array.from({length:n},(_,i)=>String(i+1));
+    const mk=a=>lab.map((_,i)=>a&&svNum(a[i])&&(a[i]>0)?a[i]:null);
+    if(sel.k==='wc'){ ch=`<div class="empty">Обводнённость по дням не считается — показаны месяцы.</div>`; }
+    else ch=chart({labels:lab,tl:i=>`${i+1} число`,series:[{n:svMon(M),c:C.blue,v:mk(cur),t:'area',d:sel.d},{n:M>1?svMon(M-1):'',c:C.grey,v:mk(pm),t:'line',d:sel.d,dash:1}],h:220,xt:8,pl:48,zero:false}); }
+  return `<div class="sec">Скважины · свод по месяцам · среднесуточные показатели</div>${tiles}${say}
+   <div class="card"><h3>Динамика по месяцам</h3><div class="sub">Каждый месяц — среднее за сутки. Декабрь — два столбца: среднее с начала месяца и значение за последние сутки. Отклонение считается к выбранному месяцу.</div>
+   <div class="sub" style="margin-top:8px">Сравнивать с месяцем:</div><div class="chips" id="svB">${bchips}</div><div class="chips"><button class="cp ${S.sv25?'on':''}" data-sv25="1">${S.sv25?'Скрыть':'Показать'} сен–дек 2025</button></div>
+   <div class="tw svw"><table class="svt"><thead><tr><th class="svf">Показатель</th>${th}<th class="svd2">откл. дня<small>к ${bs?svSh(bs):''}</small></th><th class="svd2">откл. ср.<small>к ${bs?svSh(bs):''}</small></th></tr></thead><tbody>${body}</tbody></table></div>
+   <div class="note">Нефть — парковая (сводка № 8), жидкость — без регенерации, простои и ПРС/ОПРС — листы «Доб.фонд» и «Простой доб. скв.». Обводнённость = (жидкость с регенерацией − нефть) / жидкость с регенерацией, как в вашей таблице. Для потерь отклонение считается как «было − стало»: минус — потери выросли. Бригады КПРС: январь–ноябрь из вашей таблицы, декабрь копится по ежедневным рапортам № 9 (на 21.12 было 21). Столбцы сен–дек 2025 взяты из вашей таблицы; простой за 2025 год в ней считался иначе, поэтому не показан (остальные строки за 2025 — по вашей таблице).</div></div>
+   <div class="card"><h3>График</h3><div class="seg" id="svM" style="margin:8px 0"><button data-svm="m" class="${!dtl?'on':''}">По месяцам</button><button data-svm="d" class="${dtl?'on':''}">По дням ${svGen(M)}</button></div><div class="chips" id="svK">${chips}</div><h4 style="margin:10px 0 2px">${sel.t}, ${sel.u}</h4>${ch}</div>`; }
+document.addEventListener('click',e=>{ const q5=e.target.closest('[data-sv25]'); if(q5){ S.sv25=S.sv25?0:1; render(true); return; } const a=e.target.closest('[data-wq]'); if(a){ S.ws=a.dataset.wq; render(true); return; }
+  const b=e.target.closest('[data-svb]'); if(b){ S.svb=+b.dataset.svb; render(true); return; }
+  const k=e.target.closest('[data-svk]'); if(k){ S.svk=k.dataset.svk; render(true); return; }
+  const m=e.target.closest('[data-svm]'); if(m){ S.svm=m.dataset.svm; render(true); } });
+
+function vWells(){ return segH('wq',S.ws,[['s','Свод'],['w','Скважины']])+(S.ws==='s'?vWellsSvod():vWells0()); }
 function quickWell(id){ const w=WS&&WS.wells.find(x=>x.id===id); if(!w) return; const a=w.an||{}, ad=wAdvice(w);
   const kv=(t,b)=>`<div class="kc" style="padding:10px 12px"><div class="nm">${t}</div><div class="big num" style="font-size:19px">${b}</div></div>`;
   const cz=(a.cz||[]).map(k=>CZ[k]?CZ[k][0]:k).join(', ');
