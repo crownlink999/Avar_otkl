@@ -225,6 +225,10 @@ tr.tot td{font-weight:800;border-top:2px solid var(--line);background:var(--card
 @media(min-width:700px){.svk,#svB{flex-wrap:wrap;overflow:visible}}
 .svsel{display:flex;align-items:center;gap:8px;margin:2px 0 4px;font-size:13px;color:var(--mut)}.svsel select{padding:8px 10px;border:1px solid var(--line);border-radius:10px;font:inherit;background:var(--card);color:var(--ink)}
 @media(min-width:1000px){#app{max-width:min(1560px,96vw)}.svt{min-width:0}.svt .svf{min-width:250px;max-width:250px;font-size:13px}.svt th,.svt td{padding:8px 12px;font-size:13.5px}}
+.svt.dd td,.svt.dd th{border-left:1px solid #d3dbd5}.svt.dd td.svf,.svt.dd th.svf{border-left:0}
+.svt.dd tr.svs td{border-left:0}
+@media(min-width:1000px){.svt.dd{table-layout:fixed;width:100%;min-width:0}.svt.dd .svf{min-width:0;max-width:none;width:150px;font-size:11.5px;line-height:1.2}.svt.dd th,.svt.dd td{padding:6px 1px;font-size:10.5px;text-align:center;letter-spacing:-.2px}.svt.dd th{font-size:10.5px}.svt.dd th small{font-size:9px}.svt.dd td.svf{padding:6px 6px;text-align:left}.svt.dd th.svf{padding:6px 6px;text-align:left}}
+@media(min-width:1000px) and (max-width:1500px){.svt.dd .svf{width:118px}.svt.dd th,.svt.dd td{font-size:9.5px;letter-spacing:-.3px}.svt.dd td.svf,.svt.dd th.svf{font-size:10.5px}}
 </style>
 </head>
 <body>
@@ -1499,7 +1503,7 @@ function svVal(r,c){ if(c.kind==='h'){ if(r.ws) return svWS(r.k,D.meta.year-1,9+
   if(c.kind==='avg2') return svAvg(r.k,c.m);
   if(c.kind==='day') return svDay(r.k,c.m);
   return svAvg(r.k,c.m); }
-const svFmt=(v,r)=>v==null?'—':fmt(v,r.d);
+const svFmt=(v,r,int)=>v==null?'—':fmt(v,int?0:r.d);
 const svDev=(r,cur,base)=>{ if(cur==null||base==null) return null; return r.loss?base-cur:cur-base; };
 const svCls=(r,v)=>{ if(v==null||Math.abs(v)<Math.pow(10,-r.d)/2) return ''; if(r.loss) return v>0?'good':'bad'; if(r.dir===1) return v>0?'good':'bad'; if(r.dir===-1) return v>0?'bad':'good'; return ''; };
 function vWellsSvod(){
@@ -1530,7 +1534,7 @@ function vWellsSvod(){
   const th=cols.map(c=>`<th class="${isD(c)?'svd':c.kind==='dd'&&(c.wd===0||c.wd===6)?'svwe':''}" ${c.h?`title="${esc(c.h)}"`:''}>${c.kind==='dd'?`${c.d}<small>${WD[c.wd]}</small>`:c.kind==='avg2'?`среднее<small>${svGen(c.m)}</small>`:c.kind==='day'?`${dd}.${String(M).padStart(2,'0')}<small>за день</small>`:c.kind==='avg'?`дек<small>ср. 1–${dd}</small>`:c.t}</th>`).join('');
   const body=SVR.map(r=>{ if(r.sec) return `<tr class="svs"><td colspan="${cols.length+3}">${r.sec}</td></tr>`;
     const xa=dayMode?v(r,{kind:'avg2',m:dm}):v(r,avgC), b=baseCol?v(r,baseCol):null, d2=svDev(r,xa,b);
-    return `<tr><td class="nm svf">${r.t} <small class="mut" style="display:block;font-weight:500">${r.u}</small></td>${cols.map(c=>{ const x=v(r,c); return `<td class="num ${isD(c)?'svd':c.kind==='dd'&&(c.wd===0||c.wd===6)?'svwe':''}${c.kind==='h'?' mut':''}">${svFmt(x,r)}</td>`; }).join('')}${baseCol?`<td class="num svd2 ${svCls(r,d2)}">${d2==null?'—':sgn(d2,r.d)}</td>`:''}</tr>`; }).join('');
+    return `<tr><td class="nm svf">${r.t} <small class="mut" style="display:block;font-weight:500">${r.u}</small></td>${cols.map(c=>{ const x=v(r,c); return `<td class="num ${isD(c)?'svd':c.kind==='dd'&&(c.wd===0||c.wd===6)?'svwe':''}${c.kind==='h'?' mut':''}">${svFmt(x,r,c.kind==='dd'&&Math.abs(x||0)>=1000)}</td>`; }).join('')}${baseCol?`<td class="num svd2 ${svCls(r,d2)}">${d2==null?'—':sgn(d2,r.d)}</td>`:''}</tr>`; }).join('');
   const bchips=Array.from({length:M-1},(_,i)=>i+1).map(m=>`<button class="cp ${m===bs?'on':''}" data-svb="${m}">${svSh(m)}</button>`).join('')+`<button class="cp ${!S.svb?'on':''}" data-svb="0" style="margin-left:6px">Сбросить</button>`;
   const L=svML(), rg=svRange(L), opt=(sel)=>L.map((c,i)=>`<option value="${i}" ${i===sel?'selected':''}>${c.kind==='cur'?svMon(c.m).toLowerCase()+' '+String(D.meta.year).slice(2):c.t}</option>`).join('');
   const pchips=[['3','3 мес.'],['6','6 мес.'],['9','9 мес.'],['12','12 мес.'],['all','Всё']].map(x=>`<button class="cp ${S.svp===x[0]?'on':''}" data-svp="${x[0]}">${x[1]}</button>`).join('');
