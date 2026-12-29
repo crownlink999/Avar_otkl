@@ -91,6 +91,11 @@ for path, name in files:
             continue
         wb.close()
         d = d.date() if isinstance(d, dt.datetime) else None
+        if typ == 'f8':
+            ym = re.search(r'(20\d\d)\s*ж', name)
+            if ym and d and int(ym.group(1)) > d.year:
+                warns.append('файл «%s» - пустой шаблон следующего года (дата в нём %s), пропущен; пришлите сводку № 8 за текущий год' % (name, d))
+                continue
         log('  %-5s %s  дата %s' % (typ, name, d))
         found[typ].append((d or dt.date.min, os.path.getmtime(path), path, name))
     except Exception as e:
