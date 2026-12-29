@@ -1032,17 +1032,18 @@ def main():
     except Exception as e_:
         D['crews'] = {}
         print('crews: не прочитано:', e_)
-    # потери нефти от снижающего фонда по дням: -(Qн «снижающие -1,5т и больше» + «до -1,5т»)
+    # снижающий фонд (откл. от техрежима -1,5 т и больше): лист «Динамика по снижающего фонда», столбцы A (дата), B (скв.), C (Qж), D (Qн)
     try:
         wsn = wb8['Динамика по снижающего фонда']
         SN = {}
-        for row_ in wsn.iter_rows(min_row=4, max_col=8):
+        for row_ in wsn.iter_rows(min_row=4, max_col=4):
             d_ = row_[0].value
             if hasattr(d_, 'year') and d_.year == D['meta']['year']:
-                a_, b_ = row_[3].value, row_[6].value
-                if isinstance(a_, (int, float)) and isinstance(b_, (int, float)):
-                    SN.setdefault(d_.month, {})[d_.day] = round(-(a_ + b_))
-        D['snizh'] = {m_: [dd_.get(i_) for i_ in range(1, max(dd_) + 1)] for m_, dd_ in SN.items()}
+                n_, q_, o_ = row_[1].value, row_[2].value, row_[3].value
+                if all(isinstance(x_, (int, float)) for x_ in (n_, q_, o_)):
+                    SN.setdefault(d_.month, {})[d_.day] = (int(n_), round(-q_, 1), round(-o_, 1))
+        D['snizh'] = {m_: {k_: [dd_.get(i_, (None,) * 3)[j_] for i_ in range(1, max(dd_) + 1)]
+                           for j_, k_ in enumerate(('n', 'q', 'o'))} for m_, dd_ in SN.items()}
     except Exception as e_:
         D['snizh'] = {}
         print('снижающий фонд: не прочитан:', e_)

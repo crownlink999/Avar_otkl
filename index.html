@@ -1460,9 +1460,11 @@ const SVR=[
  {k:'prsL',t:'Потери ПРС',u:'т/сут',d:1,loss:1,k25:'prsL'},
  {k:'oprs',t:'Кол-во ОПРС (ожидание ПРС)',u:'скв.',d:0,dir:-1,k25:'oprs'},
  {k:'oprsL',t:'Потери ОПРС',u:'т/сут',d:1,loss:1,k25:'oprsL'},
- {sec:'Ремонтные бригады и снижающий фонд'},
  {k:'crews',t:'Количество бригад КПРС (факт)',u:'ед.',d:0,dir:0,k25:'crews'},
- {k:'sn',t:'Потери нефти от снижающего фонда',u:'т/сут',d:0,loss:1,k25:'sn'}
+ {sec:'Снижающий фонд (откл. от техрежима −1,5 т и больше)'},
+ {k:'sn',t:'Скважин',u:'скв.',d:0,dir:-1},
+ {k:'snL',t:'Потери жидкости',u:'м³/сут',d:0,loss:1},
+ {k:'snO',t:'Потери нефти',u:'т/сут',d:1,loss:1}
 ];
 const WSK=['wq','wn','ww','wd'];
 function svWS(k,y,m,mode){ if(!WS||!WS.daily||!WS.daily.obj||!WS.daily.obj['Общий']) return null; const dl=WS.daily, A=dl.obj['Общий'], ix=WSK.indexOf(k), pre=y+'-'+String(m).padStart(2,'0'); let first=-1, vals=[], lastv=null;
@@ -1480,7 +1482,7 @@ function svDaily(k,m){ if(WSK.includes(k)) return svWSdaily(k,m); const F=(D.fun
    case 'prs': return svIP(m,'в ПРС','w'); case 'prsL': return svIP(m,'в ПРС','q'); case 'oprs': return svIP(m,'Ожидание ПРС','w'); case 'oprsL': return svIP(m,'Ожидание ПРС','q');
    case 'idle': return F.idle; case 'idleL': return F.idleLiquid; case 'idleO': return F.idleOil;
    case 'tx': return F.idleTx; case 'txL': return F.idleTxLiq; case 'txO': return F.idleTxOil; case 'tg': return F.idleTg; case 'tgL': return F.idleTgLiq; case 'tgO': return F.idleTgOil;
-   case 'sn': return (D.snizh||{})[m]; case 'crews': { const y=D.meta.year, n=new Date(y,m,0).getDate(), c=D.crews||{}; return Array.from({length:n},(_,i)=>c[y+'-'+String(m).padStart(2,'0')+'-'+String(i+1).padStart(2,'0')]); } }
+   case 'sn': return ((D.snizh||{})[m]||{}).n; case 'snL': return ((D.snizh||{})[m]||{}).q; case 'snO': return ((D.snizh||{})[m]||{}).o; case 'crews': { const y=D.meta.year, n=new Date(y,m,0).getDate(), c=D.crews||{}; return Array.from({length:n},(_,i)=>c[y+'-'+String(m).padStart(2,'0')+'-'+String(i+1).padStart(2,'0')]); } }
   return null; }
 const svDim=m=>new Date(D.meta.year,m,0).getDate();
 const svNum=x=>typeof x==='number'&&!isNaN(x);
@@ -1525,9 +1527,9 @@ function vWellsSvod(){
   const T=(k)=>{ const r=R(k); const x=v(r,dayC), p=prev?v(r,prev):null; return svDev(r,x,p); };
   const dO=(()=>{ const r=R('oil'); return svDev(r,v(r,dayC),prev?v(r,prev):null); })();
   let say='';
-  if(dO!=null){ const parts=[]; const w=T('work'), id=T('idle'), op=T('oprs'), opL=T('oprsL'), sn=T('sn');
+  if(dO!=null){ const parts=[]; const w=T('work'), id=T('idle'), op=T('oprs'), opL=T('oprsL'), sn=T('snO');
     if(w!=null&&w<-5) parts.push(`работающий фонд ${sgn(w,0)} скв.`); if(id!=null&&id<-5) parts.push(`простой вырос на ${fmt(-id,0)} скв. (из них ожидание ПРС ${sgn(op,0)})`);
-    if(opL!=null&&opL<-10) parts.push(`потери ОПРС выросли на ${fmt(-opL,0)} т/сут`); if(sn!=null&&sn<-80) parts.push(`снижающий фонд даёт ещё ${fmt(-sn,0)} т/сут потерь`);
+    if(opL!=null&&opL<-10) parts.push(`потери ОПРС выросли на ${fmt(-opL,0)} т/сут`); if(sn!=null&&sn<-80) parts.push(`снижающий фонд даёт ещё ${fmt(-sn,0)} т/сут потерь нефти`);
     say=`<div class="note" style="border-left:4px solid ${dO<-50?'#d1432f':dO>50?'#0f7a5a':'#c98a12'}"><b>Нефть ${dtxt}: ${sgn(dO,0)} т/сут</b> к среднему за ${prev?svMon(prev.m).toLowerCase():'прошлый месяц'}.${parts.length?' Что изменилось: '+parts.join('; ')+'.':''}</div>`; }
   // таблица
   const isD=c=>c.kind==='avg'||c.kind==='day'||c.kind==='avg2';
