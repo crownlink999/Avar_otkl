@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """build.py 'Well Status.xlsx' 'Расход ЭЭ.xlsx' КОД  -> data.enc.json (исходники в репозиторий не класть)"""
 import sys,re,json,subprocess,openpyxl
-ws,rs,pin=sys.argv[1:4]
+ws,rs,pin=sys.argv[1:4]  # далее: план ограничения.xlsx карта.jpg
 def key(s):
     s=str(s).lower().replace('ё','е')
     p=next((v for k,v in [('запад','запад'),('восток-1','восток-1'),('восток-2','восток-2'),('ппг-3','ппг-3'),('ппг-4','ппг-4'),('ппг','ппг'),('птв','птв'),('север','север'),('каражанбас','каражанбас-2')] if k in s),None)
@@ -108,7 +108,29 @@ for c in cells.values():
     pg=sum(v for n,v in c['obj'] if re.search(r'ПГУ',n))
     c['wmw']=round(max(c['mw']-pg-c.get('gk',0),0),4)
     c['imp']=any(re.search(r'мед|цитс|кэмп|лагерь|дастархан|котельн|ст\.|офис|пожар',n+' '+c['name'],re.I) for n,_ in c['obj']+[['',0]])
-data={'cells':[c for c in cells.values() if c['w']],'extra':extra,'miss':miss,'date':'ноябрь 2026','cons':consumption(),'tree':tree(),'src':{'Северная':13.34,'УРПС (ЦППН)':7.03,'Восток-1':5.92,'Восток-2':4.0,'ПТВ':3.31,'Каражанбас-2':3.24,'Промбаза':1.37}}
+def gzcdn(g):
+    g=g.lower();n=int((re.search(r'\d+',g) or [0])[0])
+    return 'ЦДН-1' if 'ввг' in g or n in(33,34) else 'ЦДН-3' if n in(30,31,32) else 'ЦДН-2' if n else 'ЦДН-1'
+for c in cells.values():
+    if c['w']:
+        l=[gzcdn(w[1]) for w in c['w']];c['cdn']=max(set(l),key=l.count)
+def queues(path):
+    Q=[];q=None
+    for r in list(openpyxl.load_workbook(path,data_only=True)['Ограничение 30 МВт'].iter_rows(values_only=True))[1:]:
+        t=re.sub(r'\s+',' ',str(r[1] or '')).strip()
+        if not t: continue
+        if re.match(r'\d+\s*-\s*очередь',t): q={'rows':[],'total':'','notes':[]};Q.append(q)
+        elif not q: continue
+        elif t.lower().startswith('итого'): q['total']=t
+        elif re.match(r'\d+\)',t):
+            t=t.split(')',1)[1].strip();m=re.search(r'яч\.?\s*№?\s*((?:\d+\s*[.,]\s*)*\d+)',t);n=re.search(r'(\d+)\s*скв',t);z=re.search(r'ЦДН-\d',t)
+            board=t[:m.start()].strip(' -') if m else ''
+            note=t[z.end():].strip(' ).') if z else ''
+            q['rows'].append({'t':t,'board':board,'k':key(board) if m else None,'cells':re.findall(r'\d+',m[1]) if m else [],'skv':int(n[1]) if n else None,'cdn':z[0] if z else '','note':note,'mw':r[4] if isinstance(r[4],(int,float)) else None})
+        else: q['notes'].append(t)
+    return Q
+mp={'img':__import__('base64').b64encode(open(sys.argv[5],'rb').read()).decode()}
+data={'queues':queues(sys.argv[4]),'map':mp,'cells':[c for c in cells.values() if c['w']],'extra':extra,'miss':miss,'date':'ноябрь 2026','cons':consumption(),'tree':tree(),'src':{'Северная':13.34,'УРПС (ЦППН)':7.03,'Восток-1':5.92,'Восток-2':4.0,'ПТВ':3.31,'Каражанбас-2':3.24,'Промбаза':1.37}}
 t={}
 for x in data['cons']: t[x[2]]=round(t.get(x[2],0)+x[3],2)
 print(t,round(sum(t.values()),2))
