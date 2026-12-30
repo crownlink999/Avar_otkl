@@ -4,7 +4,7 @@ import sys,re,json,subprocess,openpyxl
 ws,rs,pin=sys.argv[1:4]
 def key(s):
     s=str(s).lower().replace('ё','е')
-    p=next((v for k,v in [('запад','запад'),('восток-1','восток-1'),('восток-2','восток-2'),('ппг','ппг'),('птв','птв'),('север','север'),('каражанбас','каражанбас-2')] if k in s),None)
+    p=next((v for k,v in [('запад','запад'),('восток-1','восток-1'),('восток-2','восток-2'),('ппг-3','ппг-3'),('ппг-4','ппг-4'),('ппг','ппг'),('птв','птв'),('север','север'),('каражанбас','каражанбас-2')] if k in s),None)
     if not p: return None
     if 'крун' in s:
         m=re.search(r'№\s*(\d)',s) or re.search(r'крун-6-(\d)',s)
@@ -58,11 +58,31 @@ def consumption():
     for a,d,*_ in rows:
         if a.startswith('Потреб'): pass
     return out
+def tree():
+    rows=[(str(r[0] or '').strip(),r[3],str(r[4] or '').strip()) for r in openpyxl.load_workbook(rs,data_only=True).active.iter_rows(values_only=True)]
+    nm=lambda a:'УРПС' if 'УРПС' in a else key(a) or a
+    head=lambda a,d:a.startswith(('ПС-','ЗРУ','КРУН')) and d is None
+    B={nm(a):{'p':None,'c':[]} for a,d,e in rows if head(a,d)}
+    b=c=None
+    for a,d,e in rows:
+        if head(a,d): b=nm(a);c=None;continue
+        if a.startswith(('Потреб','в т.ч')): c=None;continue
+        if a and isinstance(d,(int,float)):
+            c=None
+            if 'ввод' in a.lower() and not e: continue
+            m=re.match(r'яч\D{0,6}?(\d+)',a);c={'n':m[1] if m else a.split()[0][:3],'name':a,'mw':round(d,3),'obj':[],'to':[]};B[b]['c'].append(c)
+        if c and e:
+            k=key(e)
+            if k in B and k!=b and 'ГКУ' not in e:
+                B[k]['p']=B[k]['p'] or b
+                if k not in c['to']: c['to'].append(k)
+            else: c['obj'].append(e)
+    return B
 cells={};extra=[];sec=None;cur=None
 for r in openpyxl.load_workbook(rs,data_only=True).active.iter_rows(values_only=True):
     a,d,e,f,g=r[0],r[3],r[4],r[5],r[6]
     a=str(a or '').strip();e=str(e or '').strip()
-    if a.startswith(('ПС-','ЗРУ','КРУН')) and d is None: sec=key(a) or a;cur=None;continue
+    if a.startswith(('ПС-','ЗРУ','КРУН')) and d is None: sec='УРПС' if 'УРПС' in a else key(a) or a;cur=None;continue
     if a.startswith('Потреб'): cur=None;continue
     m=re.match(r'яч\D{0,6}?(\d+)',a)
     if m and isinstance(d,(int,float)) and 'ввод' not in a.lower():
@@ -88,7 +108,7 @@ for c in cells.values():
     pg=sum(v for n,v in c['obj'] if re.search(r'ПГУ',n))
     c['wmw']=round(max(c['mw']-pg-c.get('gk',0),0),4)
     c['imp']=any(re.search(r'мед|цитс|кэмп|лагерь|дастархан|котельн|ст\.|офис|пожар',n+' '+c['name'],re.I) for n,_ in c['obj']+[['',0]])
-data={'cells':[c for c in cells.values() if c['w']],'extra':extra,'miss':miss,'date':'ноябрь 2026','cons':consumption(),'src':{'Северная':13.34,'УРПС (ЦППН)':7.03,'Восток-1':5.92,'Восток-2':4.0,'ПТВ':3.31,'Каражанбас-2':3.24,'Промбаза':1.37}}
+data={'cells':[c for c in cells.values() if c['w']],'extra':extra,'miss':miss,'date':'ноябрь 2026','cons':consumption(),'tree':tree(),'src':{'Северная':13.34,'УРПС (ЦППН)':7.03,'Восток-1':5.92,'Восток-2':4.0,'ПТВ':3.31,'Каражанбас-2':3.24,'Промбаза':1.37}}
 t={}
 for x in data['cons']: t[x[2]]=round(t.get(x[2],0)+x[3],2)
 print(t,round(sum(t.values()),2))

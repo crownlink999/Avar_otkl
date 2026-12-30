@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Энергия и отключения — КБМ</title>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Энергия — Каражанбасмунай</title>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
 <script>let U={};try{U=JSON.parse(localStorage.getItem('avar.ui'))||{}}catch(e){}U={t:'l',h:'n',z:.93,mw:5,lim:10,v:'sum',cdn:'Все',off:[],...U};if(!U.v2){U.v='sum';U.v2=1}const H=document.documentElement;function ui(){H.dataset.theme=U.t;H.dataset.heat=U.h;H.style.setProperty('--zm',U.z)}ui()</script>
 <style>
@@ -21,5 +21,10 @@ button,input{font:inherit;font-weight:700;color:var(--ink);background:transparen
 table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:7px;text-align:left}
 .tile{width:112px;border:3px solid transparent;border-radius:12px;padding:7px;color:#10201a;cursor:pointer;font-size:13px}.tile.sel{border-color:var(--ink)}.tile.ex{opacity:.4}
 .bar{position:fixed;left:0;right:0;bottom:0;z-index:6;justify-content:center;margin:0;padding:10px;background:var(--card);border-top:1px solid var(--line)}
+.fold{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:7px 0}.fold.hot{border-left:5px solid var(--hr)}.fold.board{border-left:5px solid var(--em)}
+.fh{display:flex;gap:12px;align-items:center;padding:10px 12px;cursor:pointer}.fh>span{flex:1;min-width:0}.fh small{display:block}.fh em{font-style:normal;font-weight:800;background:var(--s2);border-radius:10px;padding:5px 9px;min-width:52px;text-align:center}.fh i{font-style:normal;font-size:22px;transition:.2s}.open>.fh i{transform:rotate(90deg)}
+.fb{padding:0 8px 12px 22px;animation:o .25s ease}@keyframes o{from{opacity:0;transform:translateY(-8px)}}.wg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px}.wg span{background:var(--s2);border-radius:10px;padding:6px 9px}.wg small{display:block;font-size:11px}
+.fh>.nums{flex:none;display:flex;gap:6px;flex-wrap:wrap;max-width:45%}.nums u{text-decoration:none;background:var(--s2);border-radius:8px;padding:3px 8px}.nums u.red{background:var(--hr);color:#10201a;font-weight:800}
+.map{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.zone{background:var(--s2);border-radius:18px;padding:8px}.zone h3{margin:4px}.zone h3 small{display:block;font-size:11px}.mb{color:#10201a;border-radius:12px;padding:9px;margin:6px 0;cursor:pointer}.mb span{display:block;font-size:20px;font-weight:800}@media(max-width:600px){.map{grid-template-columns:1fr}}
 dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;max-height:80vh;min-width:300px}
-</style></head><body><div id="app">Загрузка…</div><dialog id="dlg"></dialog><script src="app.js?v=2"></script></body></html>
+</style></head><body><div id="app">Загрузка…</div><dialog id="dlg"></dialog><script src="app.js?v=3"></script></body></html>
