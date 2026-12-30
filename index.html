@@ -36,7 +36,8 @@
 :root[data-theme=dim] .svt td.hr,:root[data-theme=dark] .svt td.hr{color:#fff}
 :root[data-theme=dim] .cp.on,:root[data-theme=dark] .cp.on{color:#10201a}
 .stp{z-index:45;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.25);display:none;min-width:230px}.stp.on{display:block}
-:root[data-zoom=s]{zoom:.86}:root[data-zoom=m]{zoom:.93}:root[data-zoom=l]{zoom:1}
+:root{--zm:1}:root[data-zoom=xs]{zoom:.78;--zm:.78}:root[data-zoom=s]{zoom:.86;--zm:.86}:root[data-zoom=m]{zoom:.93;--zm:.93}:root[data-zoom=l]{zoom:1;--zm:1}
+@media(min-width:1000px){html #app{max-width:min(calc(1560px / var(--zm)),calc(96vw / var(--zm)))}}
 .stp{position:absolute;right:12px;top:100%;margin-top:6px}
 @media(min-width:1000px){.stp{position:static!important;display:flex!important;align-items:center;gap:16px;margin:0 14px 0 0;padding:0;border:0;background:transparent;box-shadow:none;min-width:0}.stp h4{display:inline;margin:0 6px 0 0;font-size:11px}.stp .seg{margin:0}.stp>h4,.stp>.seg{display:inline-flex}#stBtn{display:none}}
 .stp h4{margin:0 0 6px;font-size:12px;letter-spacing:.6px;text-transform:uppercase;color:var(--mut)}.stp .seg{margin-bottom:10px}
@@ -252,6 +253,11 @@ tr.tot td{font-weight:800;border-top:2px solid var(--line);background:var(--card
 @media(min-width:700px){.svk,#svB{flex-wrap:wrap;overflow:visible}}
 .svsel{display:flex;align-items:center;gap:8px;margin:2px 0 4px;font-size:13px;color:var(--mut)}.svsel select{padding:8px 10px;border:1px solid var(--line);border-radius:10px;font:inherit;background:var(--card);color:var(--ink)}
 @media(min-width:1000px){#app{max-width:min(1560px,96vw)}.svt{min-width:0}.svt .svf{min-width:250px;max-width:250px;font-size:13px}.svt th,.svt td{padding:8px 12px;font-size:13.5px}}
+
+.svt.hmx tbody td{height:30px;padding:0 4px;font-size:12px;line-height:1.1}
+.svt.hmx tbody td.svf{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;font-size:12px}
+.svt.hmx td.svf small{display:inline!important;margin-left:4px;font-weight:500}
+@media(min-width:1000px){.svt.hmx .svf{min-width:300px;max-width:300px}.svt.hmx.dd .svf{width:150px;min-width:0;max-width:150px}.svt.hmx.dd tbody td{font-size:10px}}
 .svt.dd td,.svt.dd th{border-left:1px solid #d3dbd5}.svt.dd td.svf,.svt.dd th.svf{border-left:0}
 .svt.dd tr.svs td{border-left:0}
 @media(min-width:1000px){.svt.dd{table-layout:fixed;width:100%;min-width:0}.svt.dd .svf{min-width:0;max-width:none;width:150px;font-size:11.5px;line-height:1.2}.svt.dd th,.svt.dd td{padding:6px 1px;font-size:10.5px;text-align:center;letter-spacing:-.2px}.svt.dd th{font-size:10.5px}.svt.dd th small{font-size:9px}.svt.dd td.svf{padding:6px 6px;text-align:left}.svt.dd th.svf{padding:6px 6px;text-align:left}}
@@ -279,7 +285,7 @@ tr.tot td{font-weight:800;border-top:2px solid var(--line);background:var(--card
 <div id="app" hidden>
   <div class="top"><div class="row">
     <div class="brand">Основные <b>сводки</b></div><div class="sp"></div>
-    <div class="stp" id="stP"><h4>Тема</h4><div class="seg blk" id="stT"><button data-ui="theme|light">Светлая</button><button data-ui="theme|dim">Приглушённая</button><button data-ui="theme|dark">Тёмная</button></div><h4>Цвета карт</h4><div class="seg blk" id="stH"><button data-ui="heat|soft">Мягкие</button><button data-ui="heat|norm">Обычные</button><button data-ui="heat|bright">Яркие</button></div><h4>Размер</h4><div class="seg blk" id="stZ"><button data-ui="zoom|s" style="font-size:11px">A</button><button data-ui="zoom|m" style="font-size:14px">A</button><button data-ui="zoom|l" style="font-size:17px">A</button></div></div><button id="stBtn" class="dtoday" aria-label="Оформление" style="margin-right:6px">◐</button><button id="dToday" class="dtoday" hidden>Сегодня</button><div class="dstep"><button id="dPrev" aria-label="Назад">‹</button><span id="dLbl">—</span><button id="dNext" aria-label="Вперёд">›</button></div>
+    <div class="stp" id="stP"><h4>Тема</h4><div class="seg blk" id="stT"><button data-ui="theme|light">Светлая</button><button data-ui="theme|dim">Приглушённая</button><button data-ui="theme|dark">Тёмная</button></div><h4>Цвета карт</h4><div class="seg blk" id="stH"><button data-ui="heat|soft">Мягкие</button><button data-ui="heat|norm">Обычные</button><button data-ui="heat|bright">Яркие</button></div><h4>Размер</h4><div class="seg blk" id="stZ"><button data-ui="zoom|xs" style="font-size:9px">A</button><button data-ui="zoom|s" style="font-size:11px">A</button><button data-ui="zoom|m" style="font-size:14px">A</button><button data-ui="zoom|l" style="font-size:17px">A</button></div></div><button id="stBtn" class="dtoday" aria-label="Оформление" style="margin-right:6px">◐</button><button id="dToday" class="dtoday" hidden>Сегодня</button><div class="dstep"><button id="dPrev" aria-label="Назад">‹</button><span id="dLbl">—</span><button id="dNext" aria-label="Вперёд">›</button></div>
   </div></div>
   
   <main id="view"></main>
@@ -1579,7 +1585,7 @@ function vWellsSvod(){
   const body=SVR.map(r=>{ if(r.sec) return `<tr class="svs"><td colspan="${cols.length+3}">${r.sec}</td></tr>`;
     const xa=dayMode?v(r,{kind:'avg2',m:dm}):v(r,avgC), b=baseCol?v(r,baseCol):null, d2=svDev(r,xa,b);
     const xsv=cols.map(c=>v(r,c)), hdir=r.loss?-1:(r.dir||0), href=S.hm==='1'?hmMed(xsv):null;
-    return `<tr><td class="nm svf">${r.t} <small class="mut" style="display:block;font-weight:500">${r.u}</small></td>${cols.map((c,ci)=>{ const x=xsv[ci]; return `<td class="num ${href?hmCl(x,href,hdir):''} ${isD(c)?'svd':c.kind==='dd'&&(c.wd===0||c.wd===6)?'svwe':''}${c.kind==='h'?' mut':''}">${svFmt(x,r,c.kind==='dd'&&Math.abs(x||0)>=1000)}</td>`; }).join('')}${baseCol?`<td class="num svd2 ${svCls(r,d2)}">${d2==null?'—':sgn(d2,r.d)}</td>`:''}</tr>`; }).join('');
+    return `<tr><td class="nm svf" title="${esc(r.t)}">${r.t} <small class="mut" style="display:block;font-weight:500">${r.u}</small></td>${cols.map((c,ci)=>{ const x=xsv[ci]; return `<td class="num ${href?hmCl(x,href,hdir):''} ${isD(c)?'svd':c.kind==='dd'&&(c.wd===0||c.wd===6)?'svwe':''}${c.kind==='h'?' mut':''}">${svFmt(x,r,c.kind==='dd'&&Math.abs(x||0)>=1000)}</td>`; }).join('')}${baseCol?`<td class="num svd2 ${svCls(r,d2)}">${d2==null?'—':sgn(d2,r.d)}</td>`:''}</tr>`; }).join('');
   const bchips=Array.from({length:M-1},(_,i)=>i+1).map(m=>`<button class="cp ${m===bs?'on':''}" data-svb="${m}">${svSh(m)}</button>`).join('')+`<button class="cp ${!S.svb?'on':''}" data-svb="0" style="margin-left:6px">Сбросить</button>`;
   const L=svML(), rg=svRange(L), opt=(sel)=>L.map((c,i)=>`<option value="${i}" ${i===sel?'selected':''}>${c.kind==='cur'?svMon(c.m).toLowerCase()+' '+String(D.meta.year).slice(2):c.t}</option>`).join('');
   const pchips=[['3','3 мес.'],['6','6 мес.'],['9','9 мес.'],['12','12 мес.'],['all','Всё']].map(x=>`<button class="cp ${S.svp===x[0]?'on':''}" data-svp="${x[0]}">${x[1]}</button>`).join('');
@@ -1863,7 +1869,7 @@ function dyHtml(id){ const cfg=DYN[id]; if(!cfg) return ''; const st=S.dy[id]||(
     const xs=cols.map(c=>val(r,c)), ref=st.h==='1'?hmMed(xs):null, rd=r.dir==null?1:r.dir;
     const tds=cols.map((c,ci)=>{ const v=xs[ci]; return `<td class="num ${ref?hmCl(v,ref,rd):''} ${c.k==='dd'&&[0,6].includes(wd(c.i))?'svwe':''} ${c.k==='last'?'svd':''}">${v==null?'—':fmt(v,c.k==='dd'&&Math.abs(v)>=1000?0:d)}</td>`; }).join('');
     let dv=''; if(cmp!=null){ const a=avg(r,tgtM), b=avg(r,cmp); dv=`<td class="num svd2 ${a!=null&&b!=null?dcls(a-b,d,r.dir==null?1:r.dir):''}">${a!=null&&b!=null?sgn(a-b,d):'—'}</td>`; }
-    return `<tr class="${r.tot?'tot':''}${r.sid?' clk':''}" ${r.sid?`data-sec="${r.sid}"`:''}><td class="svf nm">${esc(r.name)}${r.unit?` <small>${r.unit}</small>`:''}</td>${tds}${dv}</tr>`; }).join('');
+    return `<tr class="${r.tot?'tot':''}${r.sid?' clk':''}" ${r.sid?`data-sec="${r.sid}"`:''}><td class="svf nm" title="${esc(r.name)}">${esc(r.name)}${r.unit?` <small>${r.unit}</small>`:''}</td>${tds}${dv}</tr>`; }).join('');
   const b=(k,v,t,cur)=>`<button class="cp ${String(cur)===String(v)?'on':''}" data-dy="${id}|${k}|${v}">${t}</button>`;
   const ctrl=`<div class="seg blk" style="margin:8px 0 4px"><button data-dy="${id}|h|0" class="${st.h!=='1'?'on':''}">Таблица</button><button data-dy="${id}|h|1" class="${st.h==='1'?'on':''}">Цветная карта</button></div>${st.h==='1'?(cfg.leg||hmLeg):''}<div class="seg blk" style="margin:8px 0"><button data-dy="${id}|t|m" class="${!dayMode?'on':''}">По месяцам</button><button data-dy="${id}|t|d" class="${dayMode?'on':''}">По дням</button></div>
    ${cfg.sum?`<div class="seg blk" style="margin:4px 0 8px"><button data-dy="${id}|sm|1" class="${st.sm!=='0'?'on':''}">Сводные строки</button><button data-dy="${id}|sm|0" class="${st.sm==='0'?'on':''}">Все строки</button></div>`:''}
