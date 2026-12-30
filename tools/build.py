@@ -33,7 +33,7 @@ def consumption():
         if gk: add('Компрессор ГКУ: '+a,gk,'Компрессоры ГКУ')
         left=d-gk;blank=[]
         for e,f in objs:
-            sub=key(e) in secs and 'ГКУ' not in e
+            sub=key(e) in secs and 'ГКУ' not in e and bool(re.match(r'(КРУН|ЗРУ|ППГ-|ПС-)',e))
             if isinstance(f,(int,float)):
                 left-=f
                 if not sub: add(e,min(f,d))
@@ -70,10 +70,10 @@ def tree():
         if a and isinstance(d,(int,float)):
             c=None
             if 'ввод' in a.lower() and not e: continue
-            m=re.match(r'яч\D{0,6}?(\d+)',a);c={'n':m[1] if m else a.split()[0][:3],'name':a,'mw':round(d,3),'obj':[],'to':[]};B[b]['c'].append(c)
+            m=re.match(r'яч\D{0,6}?(\d+)',a);c={'n':m[1] if m else a.split()[0][:5],'name':a,'mw':round(d,3),'obj':[],'to':[]};B[b]['c'].append(c)
         if c and e:
             k=key(e)
-            if k in B and k!=b and 'ГКУ' not in e:
+            if k in B and k!=b and 'ГКУ' not in e and re.match(r'(КРУН|ЗРУ|ППГ-|ПС-)',e):
                 B[k]['p']=B[k]['p'] or b
                 if k not in c['to']: c['to'].append(k)
             else: c['obj'].append(e)
@@ -130,7 +130,36 @@ def queues(path):
         else: q['notes'].append(t)
     return Q
 mp={'img':__import__('base64').b64encode(open(sys.argv[5],'rb').read()).decode()}
-data={'queues':queues(sys.argv[4]),'map':mp,'cells':[c for c in cells.values() if c['w']],'extra':extra,'miss':miss,'date':'ноябрь 2026','cons':consumption(),'tree':tree(),'src':{'Северная':13.34,'УРПС (ЦППН)':7.03,'Восток-1':5.92,'Восток-2':4.0,'ПТВ':3.31,'Каражанбас-2':3.24,'Промбаза':1.37}}
+def actual(Q,T):
+    rows=list(openpyxl.load_workbook(rs,data_only=True).active.iter_rows(values_only=True))
+    gk={};pg={};pumps=[]
+    kind=lambda t:('СПГУ' if re.search('[СC]ПГУ',t) else 'МПГУ-11' if '11тн' in t else 'МПГУ-23')
+    for r in rows:
+        a,e,f,g=str(r[0] or ''),str(r[4] or ''),r[5],str(r[6] or '')
+        m=re.search(r'омпрессор[^\n]*?(\d+,\d+)\s*МВт',g);z=re.search(r'ГЗУ-+(\d+)',a+' '+e+' '+g)
+        if m and z: gk[int(z[1])]=gk.get(int(z[1]),0)+float(m[1].replace(',','.'))
+        n=re.search(r'ПГУ.*№\s*(\d+)',e)
+        if n and isinstance(f,(int,float)): pg.setdefault((kind(e),int(n[1])),[]).append(f)
+        if 'БКНС' in e and isinstance(f,(int,float)) and f>0.05: pumps.append(f)
+    for q in Q:
+        for r in q['rows']:
+            t=r['t'];v=[];miss=[];r['plan']=r['mw']
+            if r['cells']:
+                l=[c for c in T.get(r['k'],{'c':[]})['c'] if c['n'] in r['cells']]
+                v=[c['mw'] for c in l];miss=['яч. '+x for x in r['cells'] if x not in [c['n'] for c in l]];r['n']=len(r['cells'])
+            elif 'ГКУ' in t:
+                ids=[int(x) for x in re.findall(r'\d+',t.split('-',1)[1].split(' - ')[0])];r['n']=len(ids)
+                v=[gk[i] for i in ids if gk.get(i)];miss=['ГКУ-%d'%i for i in ids if not gk.get(i)]
+            elif 'ПГУ' in t:
+                ids=[int(x) for x in re.findall(r'\d+',t.split('№',1)[1].split(' - ')[0])];r['n']=len(ids);k=kind(t)
+                v=[sum(pg[k,i])/len(pg[k,i]) for i in ids if (k,i) in pg];miss=['№%d'%i for i in ids if (k,i) not in pg]
+            elif 'насос' in t:
+                r['n']=sum(int(x) for x in re.findall(r'(\d+)\s*ед',t));v=[sum(pumps)/len(pumps)]*r['n']
+            else:
+                r['n']=sum(int(x) for x in re.findall(r'(\d+)\s*ед',t)) or None;miss=['нет в файле расхода']
+            r['mw']=round(sum(v),3);r['one']=round(sum(v)/len(v),3) if v else None;r['miss']=miss
+    return Q
+data={'queues':actual(queues(sys.argv[4]),tree()),'map':mp,'cells':[c for c in cells.values() if c['w']],'extra':extra,'miss':miss,'date':'ноябрь 2026','cons':consumption(),'tree':tree(),'src':{'Северная':13.34,'УРПС (ЦППН)':7.03,'Восток-1':5.92,'Восток-2':4.0,'ПТВ':3.31,'Каражанбас-2':3.24,'Промбаза':1.37}}
 t={}
 for x in data['cons']: t[x[2]]=round(t.get(x[2],0)+x[3],2)
 print(t,round(sum(t.values()),2))
