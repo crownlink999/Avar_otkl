@@ -1,14 +1,25 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Аварийные отключения — КБМ</title>
-<script>let U={};try{U=JSON.parse(localStorage.getItem('avar.ui'))||{}}catch(e){}U={t:'l',h:'n',z:.93,mw:5,lim:10,v:'plan',cdn:'Все',off:[],...U};const H=document.documentElement;function ui(){H.dataset.theme=U.t;H.dataset.heat=U.h;H.style.setProperty('--zm',U.z)}ui()</script>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Энергия и отключения — КБМ</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<script>let U={};try{U=JSON.parse(localStorage.getItem('avar.ui'))||{}}catch(e){}U={t:'l',h:'n',z:.93,mw:5,lim:10,v:'sum',cdn:'Все',off:[],...U};if(!U.v2){U.v='sum';U.v2=1}const H=document.documentElement;function ui(){H.dataset.theme=U.t;H.dataset.heat=U.h;H.style.setProperty('--zm',U.z)}ui()</script>
 <style>
-:root{--bg:#f3f5f7;--card:#fff;--ink:#17202a;--mut:#6b7785;--line:#dde2e8;--hg:#9fdcab;--hy:#ffe58a;--ho:#ffbd80;--hr:#ff9a93}
-[data-theme=m]{--bg:#c9d1da;--card:#dce2e9;--line:#b6c0cc}[data-theme=d]{--bg:#11161c;--card:#1b222b;--ink:#e8edf2;--mut:#93a0ae;--line:#2e3844;color-scheme:dark}
-[data-heat=s]{--hg:#cfeed4;--hy:#fff3c2;--ho:#ffdcbc;--hr:#ffcbc7}[data-heat=b]{--hg:#35c759;--hy:#ffd60a;--ho:#ff9500;--hr:#ff453a}
-html{zoom:var(--zm)}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,sans-serif}#app{max-width:min(calc(1560px/var(--zm)),calc(96vw/var(--zm)));margin:auto;padding:8px 0 90px}
-button,input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 14px}button.on{background:#1e7f4f;color:#fff}
-.row{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0;align-items:center}.card{background:var(--card);border-radius:12px;padding:10px;margin:8px 0;overflow-x:auto}
-table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:6px;text-align:left}
-.tile{width:108px;border:3px solid transparent;border-radius:10px;padding:6px;color:#111;cursor:pointer;font-size:13px}.tile.sel{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink)}.tile.ex{opacity:.35}
-.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);justify-content:center;padding:8px;margin:0}
-dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;max-height:80vh;min-width:300px}small{color:var(--mut)}.tile small{color:#333}
-</style></head><body><div id="app">Загрузка…</div><dialog id="dlg"></dialog><script src="app.js"></script></body></html>
+:root{--bg:#f3f5f1;--card:#fff;--line:#e3e8e1;--ink:#14231c;--mut:#5f6f66;--em:#0f6b4f;--s2:#e9eee8;--hg:#8fd0b0;--hy:#f2d27f;--ho:#f0a070;--hr:#e0584a;--sh:0 1px 2px rgba(20,35,28,.05),0 10px 26px -16px rgba(20,35,28,.28);color-scheme:light}
+[data-theme=m]{--bg:#262d2a;--card:#313a36;--line:#434f49;--ink:#e8efea;--mut:#adbab2;--em:#5cc79c;--s2:#445049;--sh:none;color-scheme:dark}
+[data-theme=d]{--bg:#0e1311;--card:#171e1b;--line:#27312c;--ink:#e6eee9;--mut:#a3b1a9;--em:#4fc093;--s2:#28332e;--sh:none;color-scheme:dark}
+[data-heat=s]{--hg:#bfe5d1;--hy:#f7e8b4;--ho:#f6cfb0;--hr:#efb3ac}[data-heat=b]{--hg:#3fbf86;--hy:#f2c12e;--ho:#f0832f;--hr:#d9352a}
+html{zoom:var(--zm)}body{margin:0;background:var(--bg);color:var(--ink);font:500 15px/1.4 Manrope,system-ui,sans-serif;padding-bottom:80px}
+#app{max-width:min(calc(1560px/var(--zm)),calc(96vw/var(--zm)));margin:auto}
+.top{position:sticky;top:0;z-index:5;display:flex;gap:14px;align-items:center;padding:10px 0;background:var(--bg);border-bottom:1px solid var(--line)}.brand{font-weight:800;font-size:19px;margin-right:auto}.brand b{color:var(--em)}
+.inl{display:none}.inl small{text-transform:uppercase;font-size:10px;letter-spacing:.6px}@media(min-width:1000px){.inl{display:flex;gap:6px;align-items:center;white-space:nowrap}#look{display:none}}
+.seg{display:inline-flex;flex-wrap:wrap;background:var(--s2);border-radius:12px;padding:3px;gap:2px}
+button,input{font:inherit;font-weight:700;color:var(--ink);background:transparent;border:0;border-radius:10px;padding:6px 12px;cursor:pointer}input{border:1px solid var(--line);background:var(--card)}.seg button.on{background:var(--em);color:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;align-items:center}small{color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:15px;margin:14px 0;box-shadow:var(--sh);overflow-x:auto}.card h3{margin:0 0 10px;font-size:15px;font-weight:800}
+.hero{display:flex;flex-wrap:wrap;gap:24px;align-items:center;background:linear-gradient(135deg,#0b3d2e,#12805c);color:#fff;border:0}.hero small{color:#cfe9db}.big{font-size:54px;font-weight:800;line-height:1}
+.donut{width:170px;height:170px;border-radius:50%;-webkit-mask:radial-gradient(transparent 52px,#000 53px);mask:radial-gradient(transparent 52px,#000 53px)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}.kc{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:16px;padding:12px;box-shadow:var(--sh);cursor:pointer}.kc b{display:block;font-size:26px;font-weight:800}
+.br{display:grid;grid-template-columns:130px 1fr 80px;gap:10px;align-items:center;margin:8px 0}.tr{display:flex;height:26px;background:var(--s2);border-radius:8px;overflow:hidden}.tr i{display:block;border-right:1px solid var(--card)}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:7px;text-align:left}
+.tile{width:112px;border:3px solid transparent;border-radius:12px;padding:7px;color:#10201a;cursor:pointer;font-size:13px}.tile.sel{border-color:var(--ink)}.tile.ex{opacity:.4}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:6;justify-content:center;margin:0;padding:10px;background:var(--card);border-top:1px solid var(--line)}
+dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;max-height:80vh;min-width:300px}
+</style></head><body><div id="app">Загрузка…</div><dialog id="dlg"></dialog><script src="app.js?v=2"></script></body></html>

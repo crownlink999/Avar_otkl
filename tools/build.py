@@ -12,6 +12,52 @@ def key(s):
     return 'ПС '+p.title()
 CDN={'ЦДН-1':('Запад','Каражанбас','Птв'),'ЦДН-2':('Ппг',),'ЦДН-3':('Восток',)}
 num=lambda x:x if isinstance(x,(int,float)) else 0
+def cat(n):
+    for rx,c in [('БКНС','БКНС — закачка воды'),('ЦППН','ЦППН'),('[МСC]ПГУ','Парогенераторы МПГУ / СПГУ'),('ОЗПВ','Опреснительный завод'),('ДНС|ППГ','Площадки ППГ и ДНС'),('^(?!База).*ГЗУ|[Мм]ультифаз|[Нн]асос','ГЗУ и насосы'),('[Рр]яд','Скважины (ряды)')]:
+        if re.search(rx,n): return c
+    return 'Базы, офисы, быт'
+def consumption():
+    rows=[(str(r[0] or '').strip(),r[3],str(r[4] or '').strip(),r[5],str(r[6] or '')) for r in openpyxl.load_workbook(rs,data_only=True).active.iter_rows(values_only=True)]
+    head=lambda a,d:a.startswith(('ПС-','ЗРУ','КРУН')) and d is None
+    secs={key(a) for a,d,*_ in rows if head(a,d) and 'УРПС' not in a}-{None}
+    def source(a):
+        if 'УРПС' in a: return 'УРПС (ЦППН)'
+        for k,v in [('Северная','Северная'),('Запад','Каражанбас-2'),('Каражанбас','Каражанбас-2'),('Промбаза','Промбаза'),('Восток-2','Восток-2'),('Восток','Восток-1'),('ППГ-3','Восток-1'),('ППГ-4','Восток-1'),('ППГ','Северная'),('ПТВ','ПТВ')]:
+            if k in a: return v
+    src={};out=[];cell=[None,0,[],0]
+    def add(n,mw,c=None):
+        if mw>0.0005: out.append([cell_src,n,c or cat(n),round(mw,4)])
+    def flush():
+        a,d,objs,gk=cell
+        if not a: return
+        if gk: add('Компрессор ГКУ: '+a,gk,'Компрессоры ГКУ')
+        left=d-gk;blank=[]
+        for e,f in objs:
+            sub=key(e) in secs and 'ГКУ' not in e
+            if isinstance(f,(int,float)):
+                left-=f
+                if not sub: add(e,min(f,d))
+            elif not sub: blank.append(e)
+        if not objs: add(a,left)
+        elif blank: add(blank[0],left)
+    for a,d,e,f,g in rows:
+        if head(a,d): flush();cell=[None,0,[],0];cell_src=source(a);continue
+        if isinstance(d,(int,float)) and not a.startswith('Потреб') and a:
+            flush();cell=[None,0,[],0]
+            if ('ввод' in a.lower() and not e) or 'Л-35' in a or a.startswith('в т.ч'): continue
+            sec_in=a.startswith('Т-') and cell_src=='Восток-2'
+            if sec_in: continue
+            src[cell_src]=src.get(cell_src,0)+(d if cell_src!='Восток-1' or a.startswith('Т-') else 0)
+            cell=[a,d,[],0]
+        if not cell[0]: continue
+        if e: cell[2].append((e,f))
+        k=re.search(r'омпрессор[^\n]*?([\d]+,[\d]+)\s*МВт',g)
+        if k: cell[3]+=float(k[1].replace(',','.'))
+    flush()
+    tot={}
+    for a,d,*_ in rows:
+        if a.startswith('Потреб'): pass
+    return out
 cells={};extra=[];sec=None;cur=None
 for r in openpyxl.load_workbook(rs,data_only=True).active.iter_rows(values_only=True):
     a,d,e,f,g=r[0],r[3],r[4],r[5],r[6]
@@ -42,7 +88,11 @@ for c in cells.values():
     pg=sum(v for n,v in c['obj'] if re.search(r'ПГУ',n))
     c['wmw']=round(max(c['mw']-pg-c.get('gk',0),0),4)
     c['imp']=any(re.search(r'мед|цитс|кэмп|лагерь|дастархан|котельн|ст\.|офис|пожар',n+' '+c['name'],re.I) for n,_ in c['obj']+[['',0]])
-data={'cells':[c for c in cells.values() if c['w']],'extra':extra,'miss':miss,'date':'ноябрь 2026'}
+data={'cells':[c for c in cells.values() if c['w']],'extra':extra,'miss':miss,'date':'ноябрь 2026','cons':consumption(),'src':{'Северная':13.34,'УРПС (ЦППН)':7.03,'Восток-1':5.92,'Восток-2':4.0,'ПТВ':3.31,'Каражанбас-2':3.24,'Промбаза':1.37}}
+t={}
+for x in data['cons']: t[x[2]]=round(t.get(x[2],0)+x[3],2)
+print(t,round(sum(t.values()),2))
+for k,v in data['src'].items(): print(k,v,round(sum(x[3] for x in data['cons'] if x[0]==k),2))
 print('ячеек',len(data['cells']),'скв',sum(len(c['w']) for c in data['cells']),'без ячейки',miss,'ГКУ/ПГУ',len(extra),round(sum(x['mw'] for x in extra),2),'МВт ряды',round(sum(c['wmw'] for c in data['cells']),2))
 js="""const c=require('crypto'),s=c.randomBytes(16),i=c.randomBytes(12),k=c.pbkdf2Sync(process.argv[1],s,400000,32,'sha256'),a=c.createCipheriv('aes-256-gcm',k,i);
 const d=Buffer.concat([a.update(require('fs').readFileSync(0)),a.final(),a.getAuthTag()]);process.stdout.write(JSON.stringify({s:s.toString('base64'),i:i.toString('base64'),d:d.toString('base64')}))"""
