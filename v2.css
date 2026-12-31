@@ -45,3 +45,18 @@ html.fs .fwrap{position:fixed;inset:0;z-index:30;border-radius:0}html.fs .fvp{he
 .fvp .col .nd{margin-bottom:5px;min-height:52px}.fvp .nd span small{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;white-space:normal}.fvp .nd.on span small{-webkit-line-clamp:3}
 #xls{display:none}.toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);z-index:50;background:#12805c;color:#fff;font-weight:800;padding:12px 18px;border-radius:12px;max-width:90%}
 @media(max-width:600px){.brand{display:none}.tools{margin-left:auto}}
+#look{order:-1}.cp{padding:1px 6px;margin-right:8px;background:var(--s2);font-size:13px;vertical-align:middle}.rk .cp{margin:2px 0 0;padding:0 4px}
+@media(max-width:700px){
+body{font-size:13px}.big{font-size:30px}.k b{font-size:21px}.card h3{font-size:13px}.rk{font-size:12px;padding:4px 8px}.oil b{font-size:19px}.mwv,.mwc b,.oilc{font-size:15px}.tb td,.tb th{font-size:12px}.li{height:30px}.atlas.mini text.t{font-size:19px}
+.ftb [data-f="+"],.ftb [data-f="-"],.ftb [data-f="fit"],.ftb [data-f="1"],.ftb [data-f="fs"]{display:none}
+.ftb .info{width:100%;justify-content:space-between;gap:8px}.info b{font-size:14px}
+.fvp{height:auto;min-height:0;overflow:visible;padding:8px;cursor:auto;background:none}
+.fvp .flow{display:block;width:auto;zoom:1}.fvp .flow>svg{display:none}.fvp .flow>.col{width:auto;margin:0!important;animation:none}
+.fvp .col h5,.fvp .col:not(:last-child) .nd:not(.on){display:none}
+.fvp .col:not(:last-child){position:relative;padding-bottom:12px}
+.fvp .col:not(:last-child)::after{content:"▼";position:absolute;left:18px;bottom:-4px;font-size:11px;color:var(--em)}
+.fvp .col:not(:last-child) .nd{min-height:40px;margin:0}.fvp .col:not(:last-child) .nd small{display:none}
+.fvp .col:last-child{border-top:2px solid var(--em);padding-top:8px;margin-top:2px!important}
+.fvp .nd b{font-size:14px}.fvp .nd strong{font-size:17px}.fvp .nd small{font-size:11px}.fvp .col:last-child .nd span small{-webkit-line-clamp:3}
+}
+@media(max-width:700px){.bar{padding:8px 2px}.bar .seg{width:100%;justify-content:space-between;gap:0}.bar button{font-size:11.5px;padding:8px 4px}}

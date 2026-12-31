@@ -17,7 +17,7 @@ return r}
 function mapImg(){const s=document.querySelector('svg.atlas');if(!s)return Promise.resolve(null);const c=s.cloneNode(true);c.setAttribute('viewBox','20 100 1120 660');c.setAttribute('width',1680);c.setAttribute('height',990);c.setAttribute('xmlns','http://www.w3.org/2000/svg');
 c.insertAdjacentHTML('afterbegin',`<style>text{text-anchor:middle;font:700 11px sans-serif}.t{fill:#e6eefb}.v{font-size:12px}.z{font-size:17px}.g{font-size:10px;fill:#111}.sea{font-size:16px;letter-spacing:6px;fill:#7dd3fc}</style>`);
 return new Promise(res=>{const i=new Image;i.onload=()=>res(i);i.onerror=()=>res(null);i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(c))})}
-async function picture(){const r=report(),img=r.map?await mapImg():null,W=1200,MAX=30,cv=document.createElement('canvas'),secs=r.sec.map(s=>({...s,more:Math.max(0,s.rows.length-MAX),rows:s.rows.slice(0,MAX)}));
+async function picture(r0){const r=r0||report(),img=r.map?await mapImg():null,W=1200,MAX=30,cv=document.createElement('canvas'),secs=r.sec.map(s=>({...s,more:Math.max(0,s.rows.length-MAX),rows:s.rows.slice(0,MAX)}));
 const mh=img?W*.59-40:0,H_=230+mh+sum(secs,s=>100+s.rows.length*38+(s.more?30:0))+30;cv.width=W*1.5;cv.height=H_*1.5;const x=cv.getContext('2d');x.scale(1.5,1.5);
 const box=(a,b,w,h,c)=>{x.fillStyle=c;x.fillRect(a,b,w,h)},T=(s,a,b,size,c,bold,max,al)=>{x.font=`${bold?700:400} ${size}px Arial`;x.fillStyle=c;x.textAlign=al||'left';s=String(s);if(max)while(s.length>2&&x.measureText(s).width>max)s=s.slice(0,-2)+'…';x.fillText(s,a,b)};
 box(0,0,W,H_,'#ffffff');box(0,0,W,92,'#0b3d2e');T(r.title,30,44,30,'#fff',1);T('Каражанбасмунай · расход за '+D.date,30,72,16,'#bfe5d1');
@@ -29,7 +29,7 @@ line(s.head,1);s.rows.forEach((c,i)=>line(c,0,i));if(s.more){T(`…ещё ${s.mo
 return cv}
 const toBlob=cv=>new Promise(r=>cv.toBlob(r,'image/png'));
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),3500)}
-async function photo(){const blob=picture().then(toBlob),name=TITLES[U.v]+'.png';
+async function photo(r){const blob=picture(r).then(toBlob),name=(r?.title||TITLES[U.v])+'.png';
 const save=async()=>{const a=document.createElement('a');a.href=URL.createObjectURL(await blob);a.download=name;a.click();toast('Картинка сохранена в загрузки')};
 try{if(matchMedia('(pointer:coarse)').matches&&navigator.share){const file=new File([await blob],name,{type:'image/png'});if(navigator.canShare?.({files:[file]}))return await navigator.share({files:[file]})}
 await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);toast('Картинка скопирована. В WhatsApp нажмите Ctrl+V')}catch(e){if(e.name!='AbortError')save()}}
