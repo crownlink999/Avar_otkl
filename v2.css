@@ -19,3 +19,7 @@
 .atlas text.z[fill="#22c55e"]{fill:#22c55e}.atlas text.z[fill="#0ea5e9"]{fill:#38bdf8}.atlas text.z[fill="#a855f7"]{fill:#c084fc}
 .nd.flash{outline:3px solid #facc15;animation:fl 1s 3}@keyframes fl{50%{outline-color:transparent}}
 .g.m3{grid-template-columns:1fr 1fr}@media(max-width:900px){.g.m3{grid-template-columns:1fr}}
+.tools i{font-style:normal}@media(max-width:600px){.tools i{display:none}}
+@media(min-width:1000px){.mw.fit .mz{max-width:calc((100vh / var(--zm) - 190px) * 1.69 * var(--z));margin:auto}.mw.fit{max-height:calc(100vh / var(--zm) - 180px)}}
+.atlas.mini text.t{font-size:17px}.atlas.mini g>rect[height="20"]{display:none}.atlas.mini g text.t{paint-order:stroke;stroke:#0a1424;stroke-width:4px}
+[data-theme=d] .mw.fit{background:#0a1424}
