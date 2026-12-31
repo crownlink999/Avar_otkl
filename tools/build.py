@@ -59,24 +59,24 @@ def consumption():
         if a.startswith('Потреб'): pass
     return out
 def tree():
-    rows=[(str(r[0] or '').strip(),r[3],str(r[4] or '').strip()) for r in openpyxl.load_workbook(rs,data_only=True).active.iter_rows(values_only=True)]
+    rows=[(str(r[0] or '').strip(),r[3],str(r[4] or '').strip(),r[5]) for r in openpyxl.load_workbook(rs,data_only=True).active.iter_rows(values_only=True)]
     nm=lambda a:'УРПС' if 'УРПС' in a else key(a) or a
     head=lambda a,d:a.startswith(('ПС-','ЗРУ','КРУН')) and d is None
-    B={nm(a):{'p':None,'c':[]} for a,d,e in rows if head(a,d)}
+    B={nm(a):{'p':None,'c':[]} for a,d,e,f in rows if head(a,d)}
     b=c=None
-    for a,d,e in rows:
+    for a,d,e,f in rows:
         if head(a,d): b=nm(a);c=None;continue
         if a.startswith(('Потреб','в т.ч')): c=None;continue
         if a and isinstance(d,(int,float)):
             c=None
             if 'ввод' in a.lower() and not e: continue
-            m=re.match(r'яч\D{0,6}?(\d+)',a);c={'n':m[1] if m else a.split()[0][:5],'name':a,'mw':round(d,3),'obj':[],'to':[]};B[b]['c'].append(c)
+            m=re.match(r'яч\D{0,6}?(\d+)',a);c={'n':m[1] if m else a.split()[0][:5],'name':a,'mw':round(d,3),'obj':[],'om':[],'to':[]};B[b]['c'].append(c)
         if c and e:
             k=key(e)
             if k in B and k!=b and 'ГКУ' not in e and re.match(r'(КРУН|ЗРУ|ППГ-|ПС-)',e):
                 B[k]['p']=B[k]['p'] or b
                 if k not in c['to']: c['to'].append(k)
-            else: c['obj'].append(e)
+            else: c['obj'].append(e);c['om'].append(round(f,3) if isinstance(f,(int,float)) else None)
     return B
 cells={};extra=[];sec=None;cur=None
 for r in openpyxl.load_workbook(rs,data_only=True).active.iter_rows(values_only=True):
