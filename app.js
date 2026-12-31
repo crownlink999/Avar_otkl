@@ -26,7 +26,7 @@ function look(){$('#dlg').innerHTML=LOOK.map(([n,k,l])=>`<small>${n}</small><div
 let O=new Set();
 const ZONES=['ЦДН-1','ЦДН-2','ЦДН-3'];
 const zone=b=>/Ппг-[34]/.test(b)?'ЦДН-3':/Запад|Птв|ПТВ|Каражанбас/.test(b)?'ЦДН-1':/Ппг|ППГ|ДНС|Север/.test(b)?'ЦДН-2':/Восток/.test(b)?'ЦДН-3':'Общие';
-const nice=b=>b.replace(/ПС Ппг-([34])/,'ЗРУ-6кВ ППГ-$1').replace(/ПС Ппг$/,'ПС-35/6 ППГ-2').replace('Ппг','ППГ').replace('Птв','ПТВ').replace(/Север$/,'Северная').replace(/КРУН №(\d) (.+)/,'КРУН-6кВ №$1 «$2»');
+const nice=b=>b=='УРПС'?'ЦППН (УРПС)':b.replace(/ПС Ппг-([34])/,'ЗРУ-6кВ ППГ-$1').replace(/ПС Ппг$/,'ПС-35/6 ППГ-2').replace('Ппг','ППГ').replace('Птв','ПТВ').replace(/Север$/,'Северная').replace(/КРУН №(\d) (.+)/,'КРУН-6кВ №$1 «$2»');
 const root=b=>{const x=D.tree[b];return x&&x.p?root(x.p):b},bmw=b=>sum(D.tree[b].c,c=>c.mw),hi=c=>c.w.filter(w=>w[3]>=U.lim),gz=c=>[...new Set(c.w.map(w=>w[1]))].join(', ');
 const wellTable=c=>{const t=(l,h)=>l.length?`<h4>${h}: ${l.length} скв, ${f(sum(l,w=>w[3]),1)} т/сут</h4><div class="wg">${[...l].sort((a,b)=>b[3]-a[3]).map(w=>`<span><b>${w[0]}</b> ${f(w[3],1)} т<small>ГЗУ ${w[1]} · обв. ${w[4]}%</small></span>`).join('')}</div>`:'';return t(hi(c),'Высокодебитные')+t(c.w.filter(w=>w[3]<U.lim),'Остальные')};
 const fold=(k,head,body,cls='')=>`<div class="fold ${cls} ${O.has(k)?'open':''}"><div class="fh" data-o="${k}">${head}<i>›</i></div>${O.has(k)?`<div class="fb">${body()}</div>`:''}</div>`;
@@ -76,7 +76,7 @@ if(window.XLSX)return go();const s=document.createElement('script');s.src='https
 let S=[];
 const bn=b=>({id:b,t:nice(b),s:'ячеек '+D.tree[b].c.length,v:bmw(b),k:()=>D.tree[b].c.map(c=>cn(b,c)).sort((x,y)=>y.v-x.v)});
 function cn(b,c){const w=D.cells.find(x=>x.s==b&&x.n==c.n);return{id:b+'#'+c.n+c.name,t:'яч. '+c.n,s:c.to.length?'→ '+c.to.map(nice).join(', '):w?`${w.w.length} скв · ${f(oil(w),0)} т/сут`:c.obj[0]||c.name,v:c.mw,hot:w&&hi(w).length,k:c.to.length?()=>c.to.map(bn):w?()=>[...w.w].sort((x,y)=>y[3]-x[3]).map(q=>({id:'w'+q[0],t:'скв. '+q[0],s:'ГЗУ '+q[1],o:q[3],hot:q[3]>=U.lim})):null}}
-const roots=()=>Object.keys(D.tree).filter(b=>!D.tree[b].p),zr=b=>/Северн|Север/.test(b)?'ЦДН-2':zone(b);
+const roots=()=>Object.keys(D.tree).filter(b=>!D.tree[b].p),zr=b=>b=='УРПС'?'ЦППН':/Северн|Север/.test(b)?'ЦДН-2':zone(b);
 const top0=()=>({id:'all',t:'Каражанбас',s:'всего',v:sum(roots(),bmw),k:()=>[...ZONES,'Общие'].map(z=>{const l=roots().filter(b=>zr(b)==z);return{id:z,t:z,s:'подстанций '+l.length,v:sum(l,bmw),k:()=>l.map(bn).sort((x,y)=>y.v-x.v)}})});
 function pathTo(b){const p=[];let x=b;while(x){p.unshift(x);const up=D.tree[x].p;if(up){const c=D.tree[up].c.find(c=>c.to.includes(x));p.unshift(up+'#'+c.n+c.name)}else p.unshift(zr(x));x=up}return p}
 function treeView(){const H=62,cols=[[top0()]];let n=top0(),l=0,links=[];
