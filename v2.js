@@ -1,4 +1,4 @@
-if(!U.v3){U.t='d';U.v3=1;U.v='sum';save()}
+if(!U.v3){U.v3=1;U.v='sum';save()}
 const ZC={'ЦДН-1':'#22c55e','ЦДН-2':'#0ea5e9','ЦДН-3':'#a855f7','Общие':'#f59e0b','ДНС-2':'#ef4444','ЦППН':'#14b8a6'};
 const boards=b=>[b,...D.tree[b].c.flatMap(c=>c.to.flatMap(boards))];
 const short=b=>nice(b).replace('КРУН-6кВ','КРУН').replace('ПС-110/6кВ ','ПС ');
