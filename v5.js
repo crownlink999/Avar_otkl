@@ -12,12 +12,12 @@ cols.forEach((c,i)=>{const ids=[...c.children].map(x=>x.dataset.n||''),t=[...c.q
 const h=i==0?'Источник':ids.some(x=>ZONES.includes(x))?'Цеха':ids.every(x=>roots_.includes(x))?'Подстанции':/КРУН \/ секция/.test(t)?'КРУН и ячейки':/скв\.|т\/сут/.test(c.innerText)&&c.innerText.startsWith('скв')?'Скважины':ids.some(x=>x.includes('#'))?'Ячейки':c.innerText.startsWith('скв')?'Скважины':'Объекты';
 c.insertAdjacentHTML('afterbegin',`<h5>${h} · ${c.children.length}</h5>`)});
 const top_y=e=>e.offsetTop+e.parentNode.offsetTop,mid=e=>top_y(e)+31;
-svgs.forEach((s,i)=>{const par=cols[i].querySelector('.nd.on'),next=cols[i+1];if(!par)return;next.style.marginTop=Math.max(0,top_y(par)-34)+'px';
+svgs.forEach((s,i)=>{const par=cols[i].querySelector('.nd.on'),next=cols[i+1];if(!par)return;
 const kids=[...next.querySelectorAll('.nd')],py=mid(par),tot=sum(kids,k=>+k.dataset.v0)||1;
 s.setAttribute('height',Math.max(py+40,next.offsetTop+next.offsetHeight));
 s.innerHTML=kids.map(k=>{const y=mid(k),on=k.classList.contains('on'),d=y>py?1:-1,r=Math.min(8,Math.abs(y-py)/2),p=`M0 ${py}H${28-r}Q28 ${py} 28 ${py+d*r}V${y-d*r}Q28 ${y} ${28+r} ${y}H50`,wd=on?Math.max(4,k.dataset.v0/tot*16):1.5;
 return {on,h:`<path d="${p}" fill="none" stroke="var(--${on?'em':'mut'})" stroke-opacity="${on?1:.45}" stroke-width="${wd}"/>${on?`<path class="go" d="${p}" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="2"/>`:''}<path d="M48 ${y-5}L56 ${y}L48 ${y+5}z" fill="var(--${on?'em':'mut'})"/>`}}).sort((a,b)=>a.on-b.on).map(x=>x.h).join('')});
-const on=[...fl.querySelectorAll('.nd.on')];w.querySelector('.info').innerHTML=nodeInfo(on[on.length-1])}
+const vp=w.lastChild;if(innerWidth>700){const h=Math.max(...cols.map(c=>c.offsetHeight));setZ(Math.min(1,Math.max(.68,(vp.clientHeight-12)/h)))}vp.scrollTop=0;requestAnimationFrame(()=>vp.scrollLeft=vp.scrollWidth);const on=[...fl.querySelectorAll('.nd.on')];w.querySelector('.info').innerHTML=nodeInfo(on[on.length-1])}
 new MutationObserver(scheme).observe($('#app'),{childList:true});
 addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;const v=$('.fvp'),fl=$('.flow'),k=b.dataset.f;
 if(k=='+')setZ(FZ*1.15);else if(k=='-')setZ(FZ/1.15);else if(k=='1')setZ(1);else if(k=='fit')setZ(FZ*Math.min(v.clientWidth/v.scrollWidth,v.clientHeight/v.scrollHeight));else if(k=='start'){S=[];setZ(1);render()}else H.classList.toggle('fs')});

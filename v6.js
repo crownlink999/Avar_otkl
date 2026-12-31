@@ -1,0 +1,46 @@
+const n1=x=>+(+x).toFixed(2),txt=e=>(e?.innerText||'').replace(/\s+/g,' ').trim();
+const TITLES={sum:'Сводка по электропотреблению',map:'Карта нагрузок',tree:'Энергосхема',cells:'Нефть по ячейкам',plan:'Ограничение мощности',an:'Анализ отключений'};
+function summary(){const W=sum(roots(),bmw),zv=z=>sum(roots().filter(b=>zr(b)==z),bmw)-(z=='ЦДН-2'?dnsMW():0),cats={};D.cons.forEach(x=>cats[x[2]]=(cats[x[2]]||0)+x[3]);
+const obj=[...ZONES.map(z=>[z,zv(z)]),['ДНС-2',dnsMW()],['ЦППН (с БКНС)',zv('ЦППН')],['Промбаза',zv('Общие')]];
+return{title:TITLES.sum,kpi:[['Общая нагрузка',f(W,1)+' МВт'],['Нефть на рядах',f(sum(D.cells,oil),0)+' т/сут'],['Скважин на рядах',sum(D.cells,c=>c.w.length)]],
+sec:[{h:'По объектам',head:['Объект','МВт','Доля, %'],rows:[...obj.map(([a,v])=>[a,n1(v),Math.round(v/W*100)]),['Итого',n1(W),100]]},{h:'Куда уходит мощность',head:['Потребитель','МВт','Доля, %'],rows:[...Object.entries(cats).sort((a,b)=>b[1]-a[1]).map(([a,v])=>[a,n1(v),Math.round(v/W*100)]),['Расхождение строк файла с вводами',n1(W-sum(Object.values(cats),x=>x)),Math.round((W-sum(Object.values(cats),x=>x))/W*100)],['Итого',n1(W),100]]}]}}
+function report(all){const v=U.v;if(v=='sum'||v=='map'){const r=summary();return v=='map'?{...r,title:TITLES.map,sec:[r.sec[0]],map:true}:r}
+const r={title:TITLES[v],kpi:[],sec:[]},dom=(t,h)=>{const tr=[...t.querySelectorAll('tr')];return{h,head:[...tr[0].cells].map(txt),rows:tr.slice(1).filter(x=>!x.querySelector('.in')).map(x=>[...x.cells].map(txt))}};
+if(v=='plan'){if(U.pm=='auto'){r.kpi=[['Нужно отключить',f(+U.mw,1)+' МВт'],['Набрано',f(P.acc)+' МВт'],['Теряем нефти',f(sum(P.out.filter(x=>x.c),x=>oil(x.c)),0)+' т/сут']];r.sec=[{h:'Расчётный вариант',head:['Что отключить','МВт','Нараст., МВт','Скважин','Нефть, т/сут'],rows:P.out.map(x=>[x.c?`${short(x.c.s)}, яч. ${x.c.n}`:x.name,n1(x.mw),n1(x.acc),x.c?x.c.w.length:'',x.c?n1(oil(x.c)):''])}]}
+else{const q=[...document.querySelectorAll('.q')];r.kpi=[['Нужно отключить',f(+U.mw,1)+' МВт'],['Набирают очереди',txt(document.querySelector('.hero .big'))],['Очередей',q.length]];r.sec=q.map(e=>{const t=dom(e.querySelector('table'),txt(e.querySelector('.qh'))),num=s=>(s.match(/^-?[\d,]+/)||[s])[0];return{h:t.h,head:['Где','Ячейки / агрегаты','МВт','Нараст., МВт','Скважин','Нефть, т/сут'],rows:t.rows.map(c=>[c[0],c[1]=='—'?c[2]+' ед.':c[1],num(c[4]),c[5],c[6],c[7]])}})}}
+else if(v=='cells'){const m=U.cm,l=m=='krun'||m=='ps'?grp(m).map(g=>[nice(g.b),g.n,g.hi,n1(g.oil),n1(bmw(g.b))]):D.cells.filter(c=>U.cdn=='Все'||c.cdn==U.cdn).sort((a,b)=>m=='hi'?hi(b).length-hi(a).length||oil(b)-oil(a):oil(b)-oil(a)).map(c=>[`${short(c.s)}, яч. ${c.n}`,c.w.length,hi(c).length,n1(oil(c)),n1(c.wmw)]);
+r.kpi=[['Нефть, всего',f(sum(l,x=>x[3]),0)+' т/сут'],['Скважин',sum(l,x=>x[1])],['Высокодебитных',sum(l,x=>x[2])]];r.sec=[{h:m=='krun'?'По КРУНам':m=='ps'?'По подстанциям':'По ячейкам',head:['Объект','Скважин','Высокодеб.','Нефть, т/сут','МВт'],rows:l}]}
+else if(v=='tree'){const on=[...document.querySelectorAll('.nd.on')],col=on[on.length-1]?.closest('.col').nextElementSibling?.nextElementSibling;r.kpi=[...document.querySelectorAll('.ftb .info>div')].slice(0,3).map(d=>[txt(d.querySelector('small')),txt(d.querySelector('b'))]);
+r.sec=[{h:on.slice(1).map(e=>txt(e.querySelector('b'))).join(' → ')||'Каражанбас',head:['Объект','Состав','Значение'],rows:[...(col||document.querySelector('.col')).querySelectorAll('.nd')].map(e=>[txt(e.querySelector('b')),txt(e.querySelector('span small')),txt(e.querySelector('strong'))])}]}
+else{r.kpi=[...document.querySelectorAll('#app .k4 .k')].map(k=>[txt(k.querySelector('small')),txt(k.querySelector('b'))]);r.sec=[dom(document.querySelector('#app .tb'),'План и расчётный вариант (потери нефти)')]}
+return r}
+function mapImg(){const s=document.querySelector('svg.atlas');if(!s)return Promise.resolve(null);const c=s.cloneNode(true);c.setAttribute('viewBox','20 100 1120 660');c.setAttribute('width',1680);c.setAttribute('height',990);c.setAttribute('xmlns','http://www.w3.org/2000/svg');
+c.insertAdjacentHTML('afterbegin',`<style>text{text-anchor:middle;font:700 11px sans-serif}.t{fill:#e6eefb}.v{font-size:12px}.z{font-size:17px}.g{font-size:10px;fill:#111}.sea{font-size:16px;letter-spacing:6px;fill:#7dd3fc}</style>`);
+return new Promise(res=>{const i=new Image;i.onload=()=>res(i);i.onerror=()=>res(null);i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(c))})}
+async function picture(){const r=report(),img=r.map?await mapImg():null,W=1200,MAX=30,cv=document.createElement('canvas'),secs=r.sec.map(s=>({...s,more:Math.max(0,s.rows.length-MAX),rows:s.rows.slice(0,MAX)}));
+const mh=img?W*.59-40:0,H_=230+mh+sum(secs,s=>100+s.rows.length*38+(s.more?30:0))+30;cv.width=W*1.5;cv.height=H_*1.5;const x=cv.getContext('2d');x.scale(1.5,1.5);
+const box=(a,b,w,h,c)=>{x.fillStyle=c;x.fillRect(a,b,w,h)},T=(s,a,b,size,c,bold,max,al)=>{x.font=`${bold?700:400} ${size}px Arial`;x.fillStyle=c;x.textAlign=al||'left';s=String(s);if(max)while(s.length>2&&x.measureText(s).width>max)s=s.slice(0,-2)+'…';x.fillText(s,a,b)};
+box(0,0,W,H_,'#ffffff');box(0,0,W,92,'#0b3d2e');T(r.title,30,44,30,'#fff',1);T('Каражанбасмунай · расход за '+D.date,30,72,16,'#bfe5d1');
+const kw=(W-60)/Math.max(1,r.kpi.length);r.kpi.forEach(([l,v],i)=>{const a=30+i*kw;box(a,110,kw-12,84,'#eef6f1');box(a,110,6,84,'#12805c');T(l,a+20,138,15,'#566',0,kw-40);T(v,a+20,176,30,'#0b3d2e',1,kw-40)});
+let y=220;if(img){x.drawImage(img,30,y,W-60,mh-10);y+=mh}
+for(const s of secs){T(s.h,30,y+26,20,'#0b3d2e',1,W-60);y+=40;const n=s.head.length,first=n>6?.2:.4,ws=s.head.map((_,i)=>(W-60)*(i?(1-first)/(n-1):first));
+const line=(cells,head,i)=>{box(30,y,W-60,38,head?'#12805c':/^Итого/.test(cells[0])?'#d7ecdf':i%2?'#f4f7f5':'#fff');let a=30;cells.forEach((c,k)=>{const num=k&&/^-?[\d\s.,]+$/.test(String(head?s.rows[0]?.[k]:c));T(typeof c=='number'?String(c).replace('.',','):c,num?a+ws[k]-10:a+10,y+25,head?14:n>6?13:16,head?'#fff':'#14231c',head||!k||/^Итого/.test(cells[0]),ws[k]-18,num?'right':'left');a+=ws[k]});box(30,y+37,W-60,1,'#dbe3de');y+=38};
+line(s.head,1);s.rows.forEach((c,i)=>line(c,0,i));if(s.more){T(`…ещё ${s.more} строк — полный список в Excel`,40,y+20,14,'#777');y+=30}y+=20}
+return cv}
+const toBlob=cv=>new Promise(r=>cv.toBlob(r,'image/png'));
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),3500)}
+async function photo(){const blob=picture().then(toBlob),name=TITLES[U.v]+'.png';
+const save=async()=>{const a=document.createElement('a');a.href=URL.createObjectURL(await blob);a.download=name;a.click();toast('Картинка сохранена в загрузки')};
+try{if(matchMedia('(pointer:coarse)').matches&&navigator.share){const file=new File([await blob],name,{type:'image/png'});if(navigator.canShare?.({files:[file]}))return await navigator.share({files:[file]})}
+await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);toast('Картинка скопирована. В WhatsApp нажмите Ctrl+V')}catch(e){if(e.name!='AbortError')save()}}
+function sheet(r){const rows=[[r.title],['Каражанбасмунай · расход за '+D.date],[]],style=[],thin={style:'thin',color:{rgb:'C9D5CE'}},bd={top:thin,bottom:thin,left:thin,right:thin};
+const put=(cells,s)=>{style[rows.length]=s;rows.push(cells)};if(r.kpi.length){put(r.kpi.map(k=>k[0]),'kl');put(r.kpi.map(k=>k[1]),'kv');rows.push([])}
+r.sec.forEach(s=>{put([s.h],'sh');put(s.head,'th');s.rows.forEach(c=>put(c.map(v=>{const t=String(v);return /^-?\d+(,\d+)?$/.test(t)?+t.replace(',','.'):v}),/^Итого/.test(c[0])?'tot':'td'));rows.push([])});
+const ws=XLSX.utils.aoa_to_sheet(rows),n=Math.max(...r.sec.map(s=>s.head.length),r.kpi.length);
+rows.forEach((row,R)=>{const k=R==0?'title':style[R];for(let C=0;C<(['th','td','tot'].includes(k)?row.length:row.length);C++){const c=ws[XLSX.utils.encode_cell({r:R,c:C})];if(!c)continue;
+const font={name:'Times New Roman',sz:k=='title'?18:k=='kv'?16:k=='sh'?13:12,bold:['title','kv','th','sh','tot'].includes(k),color:{rgb:k=='th'?'FFFFFF':['title','kv','sh'].includes(k)?'0B3D2E':'14231C'}};
+c.s={font,alignment:{vertical:'center',wrapText:['th','td','tot','kl','kv'].includes(k),horizontal:['th','kl','kv'].includes(k)||typeof c.v=='number'?'center':'left'},...(['th','td','tot','kl','kv'].includes(k)?{border:bd}:{}),...(k=='th'?{fill:{fgColor:{rgb:'12805C'}}}:k=='tot'?{fill:{fgColor:{rgb:'D7ECDF'}}}:k=='kv'||k=='kl'?{fill:{fgColor:{rgb:'EEF6F1'}}}:{})};if(typeof c.v=='number'&&!Number.isInteger(c.v))c.z='0.00'}});
+ws['!cols']=Array.from({length:n},(_,i)=>({wch:i?n>6?14:20:36}));ws['!pageSetup']={orientation:n>5?'landscape':'portrait',fitToWidth:1,fitToHeight:0};return ws}
+function excel(){const go=()=>{const b=XLSX.utils.book_new();XLSX.utils.book_append_sheet(b,sheet(summary()),'Свод');if(U.v!='sum')XLSX.utils.book_append_sheet(b,sheet(report()),TITLES[U.v].slice(0,31));XLSX.writeFile(b,`${TITLES[U.v]} ${D.date}.xlsx`)};
+if(window.XLSX)return go();const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js';s.onload=go;s.onerror=()=>toast('Для Excel нужен интернет');document.head.append(s)}
+addEventListener('click',e=>{if(!D)return;if(e.target.closest('#photo'))photo();else if(e.target.closest('#exc'))excel()});
