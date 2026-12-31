@@ -1,0 +1,32 @@
+let FZ=1;
+const setZ=z=>{FZ=Math.min(1.6,Math.max(.45,z));$('.flow')?.style.setProperty('--fz',FZ)};
+function nodeInfo(el){const n=el.dataset.n,T=sum(roots(),bmw),mw=parseFloat(el.querySelector('strong').innerText.replace(',','.'))||0;let cs=[];
+if(n=='dns')cs=[];else if(D.tree[n])cs=D.cells.filter(c=>boards(n).includes(c.s));else if(n?.includes('#'))cs=D.cells.filter(c=>n.startsWith(c.s+'#'+c.n));else if(ZONES.includes(n))cs=D.cells.filter(c=>zr(root(c.s))==n);else if(!n)cs=D.cells;
+const it=(t,v)=>`<div><small>${t}</small><b>${v}</b></div>`;
+return it('Выбрано',el.querySelector('b').innerText)+it('Мощность',f(mw)+' МВт')+it('Доля от всего',f(mw/T*100,0)+'%')+(cs.length?it('Скважин',sum(cs,c=>c.w.length))+it('Нефть',`<span style="color:#fbbf24">${f(sum(cs,oil),0)} т/сут</span>`):'')}
+function scheme(){const fl=$('#app .flow');if(!fl||fl.closest('.fwrap'))return;
+const w=document.createElement('div');w.className='fwrap';w.innerHTML=`<div class="ftb"><button data-f="+">＋</button><button data-f="-">－</button><button data-f="fit">Вся схема</button><button data-f="1">100%</button><button data-f="start">В начало</button><button data-f="fs">⛶ На весь экран</button><div class="info"></div></div><div class="fvp"></div>`;
+fl.before(w);w.lastChild.append(fl);fl.style.setProperty('--fz',FZ);
+const cols=[...fl.querySelectorAll(':scope>.col')],svgs=[...fl.querySelectorAll(':scope>svg')],roots_=roots();
+cols.forEach((c,i)=>{const ids=[...c.children].map(x=>x.dataset.n||''),t=[...c.querySelectorAll('small')].map(x=>x.textContent).join(' ');
+const h=i==0?'Источник':ids.some(x=>ZONES.includes(x))?'Цеха':ids.every(x=>roots_.includes(x))?'Подстанции':/КРУН \/ секция/.test(t)?'КРУН и ячейки':/скв\.|т\/сут/.test(c.innerText)&&c.innerText.startsWith('скв')?'Скважины':ids.some(x=>x.includes('#'))?'Ячейки':c.innerText.startsWith('скв')?'Скважины':'Объекты';
+c.insertAdjacentHTML('afterbegin',`<h5>${h} · ${c.children.length}</h5>`)});
+const top_y=e=>e.offsetTop+e.parentNode.offsetTop,mid=e=>top_y(e)+31;
+svgs.forEach((s,i)=>{const par=cols[i].querySelector('.nd.on'),next=cols[i+1];if(!par)return;next.style.marginTop=Math.max(0,top_y(par)-34)+'px';
+const kids=[...next.querySelectorAll('.nd')],py=mid(par),tot=sum(kids,k=>+k.dataset.v0)||1;
+s.setAttribute('height',Math.max(py+40,next.offsetTop+next.offsetHeight));
+s.innerHTML=kids.map(k=>{const y=mid(k),on=k.classList.contains('on'),d=y>py?1:-1,r=Math.min(8,Math.abs(y-py)/2),p=`M0 ${py}H${28-r}Q28 ${py} 28 ${py+d*r}V${y-d*r}Q28 ${y} ${28+r} ${y}H50`,wd=on?Math.max(4,k.dataset.v0/tot*16):1.5;
+return {on,h:`<path d="${p}" fill="none" stroke="var(--${on?'em':'mut'})" stroke-opacity="${on?1:.45}" stroke-width="${wd}"/>${on?`<path class="go" d="${p}" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="2"/>`:''}<path d="M48 ${y-5}L56 ${y}L48 ${y+5}z" fill="var(--${on?'em':'mut'})"/>`}}).sort((a,b)=>a.on-b.on).map(x=>x.h).join('')});
+const on=[...fl.querySelectorAll('.nd.on')];w.querySelector('.info').innerHTML=nodeInfo(on[on.length-1])}
+new MutationObserver(scheme).observe($('#app'),{childList:true});
+addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;const v=$('.fvp'),fl=$('.flow'),k=b.dataset.f;
+if(k=='+')setZ(FZ*1.15);else if(k=='-')setZ(FZ/1.15);else if(k=='1')setZ(1);else if(k=='fit')setZ(FZ*Math.min(v.clientWidth/v.scrollWidth,v.clientHeight/v.scrollHeight));else if(k=='start'){S=[];setZ(1);render()}else H.classList.toggle('fs')});
+addEventListener('keydown',e=>{if(e.key=='Escape')H.classList.remove('fs')});
+addEventListener('wheel',e=>{if(e.ctrlKey&&e.target.closest('.fvp')){e.preventDefault();setZ(FZ*(e.deltaY<0?1.1:.9))}},{passive:false});
+let pan=null,moved=false,pinch=0;
+addEventListener('pointerdown',e=>{const v=e.target.closest('.fvp');moved=false;if(v&&e.pointerType=='mouse')pan={v,x:e.clientX+v.scrollLeft,y:e.clientY+v.scrollTop,sx:e.clientX,sy:e.clientY}});
+addEventListener('pointermove',e=>{if(!pan)return;if(Math.abs(e.clientX-pan.sx)+Math.abs(e.clientY-pan.sy)>6)moved=true;if(moved){pan.v.scrollLeft=pan.x-e.clientX;pan.v.scrollTop=pan.y-e.clientY}});
+addEventListener('pointerup',()=>pan=null);
+window.addEventListener('click',e=>{if(moved&&e.target.closest('.fvp')){e.stopImmediatePropagation();moved=false}},true);
+addEventListener('touchmove',e=>{if(e.touches.length!=2||!e.target.closest('.fvp'))return;e.preventDefault();const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);if(pinch)setZ(FZ*d/pinch);pinch=d},{passive:false});
+addEventListener('touchend',()=>pinch=0);

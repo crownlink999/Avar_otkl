@@ -30,3 +30,15 @@
 .tot{float:right;color:#fbbf24}.warn{color:#f87171;font-weight:800;margin:4px 0}
 .flow .col{animation:in .45s ease both}.flow .col:nth-of-type(2){animation-delay:.08s}.flow .col:nth-of-type(3){animation-delay:.16s}.flow .col:nth-of-type(n+4){animation-delay:.24s}.flow svg{animation:fd .7s ease both}@keyframes in{from{opacity:0;transform:translateX(-24px)}}@keyframes fd{from{opacity:0}}
 @media(max-width:700px){.rk{grid-template-columns:26px minmax(0,1.6fr) minmax(0,1fr) 62px;gap:6px}.rk>span:nth-child(4),.rk>span:nth-child(6){display:none}.rk>span:nth-child(7){grid-column:2/5}.rk.hd>span:nth-child(7){display:none}}
+.mw.fit,[data-theme] .mw.fit{background:#0a1424}
+@media(min-width:1000px){.mw.fit .mz{max-width:none;margin:0}.mw.fit{max-height:none}.mw.fit .atlas{height:calc((100vh / var(--zm) - 185px) * var(--z))}}
+.fwrap{border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
+.ftb{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line)}.ftb button{background:var(--s2)}.ftb .info{margin-left:auto;display:flex;gap:16px;flex-wrap:wrap}.info b{display:block;font-size:18px}.info small{font-size:11px}
+.fvp{overflow:auto;height:calc(100vh / var(--zm) - 250px);min-height:380px;cursor:grab;background:radial-gradient(var(--line) 1px,transparent 1px) 0 0/22px 22px;padding:0 14px}
+.fvp .flow{overflow:visible;width:max-content;zoom:var(--fz,1)}.fvp .flow>.col{width:270px}.fvp .col h5{margin:0 0 8px;padding:6px 10px;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--mut);border-bottom:2px solid var(--em)}
+.fvp .nd{min-height:62px;margin-bottom:0}.fvp .col .nd{margin-bottom:8px}.fvp .nd b{font-size:16px}.fvp .nd small{font-size:12px}.fvp .nd strong{font-size:21px;color:#38bdf8}.fvp .nd.on strong{color:#fff}.fvp .nd:hover{border-color:var(--em);box-shadow:0 0 14px #0ea5e955}
+.fvp path.go{stroke-dasharray:10 7;animation:go .8s linear infinite}@keyframes go{to{stroke-dashoffset:-17}}@media(prefers-reduced-motion:reduce){.fvp path.go{animation:none}}
+html.fs .fwrap{position:fixed;inset:0;z-index:30;border-radius:0}html.fs .fvp{height:calc(100vh / var(--zm) - 70px)}
+@media(max-width:700px){.fvp{height:60vh}.fvp .flow>.col{width:220px}.ftb .info{margin:0}}
+.fvp .flow{position:relative}
+.fvp .flow>.col{position:relative}
