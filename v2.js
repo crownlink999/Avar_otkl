@@ -1,0 +1,30 @@
+if(!U.v3){U.t='d';U.v3=1;U.v='sum';save()}
+const ZC={'ЦДН-1':'#22c55e','ЦДН-2':'#0ea5e9','ЦДН-3':'#a855f7','Общие':'#f59e0b'};
+const boards=b=>[b,...D.tree[b].c.flatMap(c=>c.to.flatMap(boards))];
+const short=b=>nice(b).replace('КРУН-6кВ','КРУН').replace('ПС-110/6кВ ','ПС ');
+const li=(a,v,attr='',c='')=>`<div class="li" ${attr}><span>${a}</span><b style="${c}">${v}</b></div>`;
+const queueOf=(b,n)=>D.queues.findIndex(q=>q.rows.some(r=>r.k==b&&r.cells.includes(String(n))))+1;
+function sumView(){const T=sum(roots(),bmw),zs=[...ZONES,'Общие'].map(z=>({z,l:roots().filter(b=>zr(b)==z)})).map(x=>({...x,v:sum(x.l,bmw)}));
+let a=0;const cone=zs.map(x=>`${ZC[x.z]} ${a/T*100}% ${(a+=x.v)/T*100}%`).join();
+let got=0,n=0;while(n<D.queues.length&&got<U.mw-.05)got+=sum(D.queues[n++].rows,r=>r.mw);
+const wells=D.cells.flatMap(c=>c.w.map(w=>({w,c}))).sort((x,y)=>y.w[3]-x.w[3]),cats={};D.cons.forEach(x=>cats[x[2]]=(cats[x[2]]||0)+x[3]);const cl=Object.entries(cats).sort((x,y)=>y[1]-x[1]),open=[...O].find(k=>k.startsWith('cat:'));
+const kpi=(c,t,v,s,at='')=>`<div class="card k" style="--c:${c}" ${at}><small>${t}</small><b>${v}</b><small>${s}</small></div>`;
+return `<div class="g k4">${kpi('#0ea5e9','Общая нагрузка',f(T,1)+' МВт','расход за '+D.date,'data-k="v" data-v="tree"')}${kpi('#f59e0b','Ограничение',f(+U.mw,1)+' МВт','выбирается в «Отключениях»','data-k="v" data-v="plan"')}${kpi(got<U.mw-.05?'#ef4444':'#22c55e','Дают очереди',f(got)+' МВт',`очередей: ${n} · остаётся ${f(T-got,1)} МВт`,'data-k="v" data-v="plan"')}${kpi('#a855f7','Нефть на рядах',f(sum(wells,x=>x.w[3]),0)+' т/сут',`скважин ${wells.length} · Well Status`,'data-k="v" data-v="cells"')}</div>
+<div class="g m2"><div class="card"><h3>Карта месторождения</h3><svg class="mini" data-k="v" data-v="map" viewBox="0 120 1393 748"><image href="data:image/jpeg;base64,${D.map.img}" width="1393" height="868" preserveAspectRatio="none"/>${[['ЦДН-1','235,415 600,430 620,540 520,628 235,565',300,385],['ЦДН-2','650,520 870,540 975,620 900,690 655,645',620,480],['ЦДН-3','1010,575 1355,650 1345,725 1110,750 1010,645',1060,800]].map(z=>`<polygon points="${z[1]}" fill="${ZC[z[0]]}33" stroke="${ZC[z[0]]}" stroke-width="4"/><text x="${z[2]}" y="${z[3]}" font-size="42" font-weight="800" fill="${ZC[z[0]]}">${z[0]} · ${f(zs.find(x=>x.z==z[0]).v,1)} МВт</text>`).join('')}</svg></div>
+<div class="card"><h3>Распределение мощности</h3><div class="dn" style="background:conic-gradient(${cone})"><div>${f(T,1)}<small>МВт</small></div></div>${zs.map(x=>li(`<i style="color:${ZC[x.z]}">●</i> ${x.z}`,`${f(x.v)} МВт · ${f(x.v/T*100,0)}%`,`data-go="${x.l[0]}"`)).join('')}<small>Цех по питающей подстанции</small></div></div>
+<div class="g m3"><div class="card"><h3>Подстанции</h3>${roots().sort((x,y)=>bmw(y)-bmw(x)).map(b=>li(short(b),f(bmw(b))+' МВт',`data-go="${b}"`)+`<div class="pb" style="--c:${ZC[zr(b)]};width:${bmw(b)/T*250}%;max-width:100%"></div>`).join('')}</div>
+<div class="card"><h3>Куда уходит мощность</h3>${cl.map(([k,v])=>li(k,f(v,1)+' МВт',`data-cat="${k}"`)).join('')}</div>
+<div class="card"><h3>Топ скважин по нефти</h3>${wells.slice(0,9).map(x=>li(`№ ${x.w[0]} <small>${short(x.c.s)}, яч. ${x.c.n}</small>`,f(x.w[3],1)+' т')).join('')}</div></div>
+${open?`<div class="card" id="cat"><h3>${open.slice(4)}</h3>${D.cons.filter(x=>x[2]==open.slice(4)).sort((x,y)=>y[3]-x[3]).map(x=>li(`${x[1]} <small>${x[0]}</small>`,f(x[3])+' МВт')).join('')}</div>`:''}`}
+function shut(){$('#side')?.remove();$('#shade')?.remove()}
+function side(b){shut();const l=boards(b),cs=D.cells.filter(c=>l.includes(c.s)).sort((x,y)=>oil(y)-oil(x)),eq=D.tree[b].c.filter(c=>!c.to.length).flatMap(c=>c.obj.filter(o=>!/^ряд/i.test(o)).map(o=>[o,c.n]));
+document.body.insertAdjacentHTML('beforeend',`<div id="shade"></div><div id="side"><div class="qh"><h3>${nice(b)}</h3><button data-shut>✕</button></div>${li('Цех',zr(root(b)))}${li('Потребление',f(bmw(b))+' МВт')}${li('КРУН ниже',l.length-1)}${li('Ячеек',sum(l,x=>D.tree[x].c.length))}${li('Скважин',sum(cs,c=>c.w.length))}${li('Нефть',f(sum(cs,oil),0)+' т/сут')}<div class="row"><button class="on" style="background:var(--em)" data-go="${b}">Открыть энергосхему</button></div>
+<h4>Ряды скважин</h4>${cs.map(c=>{const q=queueOf(c.s,c.n);return li(`${short(c.s)} · яч. ${c.n} <small>${c.w.length} скв · ${f(oil(c),0)} т</small>`,q?`очередь ${q} ›`:'нет в плане',q?`data-q="${q}" data-hit="${c.n}"`:'')}).join('')||'<small>нет</small>'}<h4>Оборудование</h4>${eq.map(e=>li(e[0],'яч. '+e[1])).join('')||'<small>нет</small>'}<div class="row"><button data-shut>Закрыть</button></div></div>`)}
+const tv=treeView;
+treeView=function(){return `<div class="row"><input id="find" placeholder="Поиск: подстанция, яч 12, номер скважины"></div><div id="res"></div>`+tv()};
+document.addEventListener('input',e=>{if(e.target.id!='find')return;const s=e.target.value.toLowerCase().replace(/яч\.?\s*/,'яч ').trim(),r=[];if(s)for(const b in D.tree){if(nice(b).toLowerCase().includes(s))r.push([nice(b),b,'']);for(const c of D.tree[b].c){const w=D.cells.find(x=>x.s==b&&x.n==c.n);if('яч '+c.n==s||w?.w.some(x=>x[0].toLowerCase()==s))r.push([`${nice(b)} · яч. ${c.n}`,b,b+'#'+c.n+c.name])}}
+$('#res').innerHTML=r.slice(0,8).map(x=>li(x[0],'›',`data-find="${x[1]}" data-cell="${x[2]}"`)).join('')});
+addEventListener('click',e=>{if(!D)return;const t=e.target,p=t.closest('.pin'),q=t.closest('[data-q]'),fd=t.closest('[data-find]');
+if(p){e.stopPropagation();side(p.dataset.go)}else if(q){shut();U.v='plan';U.pm='file';U.mw=2.5*q.dataset.q;save();render();const h=document.querySelectorAll('.q')[q.dataset.q-1];if(h){h.querySelectorAll('tr').forEach(tr=>{if((tr.cells[1]?.innerText||'').match(new RegExp('\\b'+q.dataset.hit+'\\b')))tr.classList.add('hit')});h.scrollIntoView()}}
+else if(fd){S=pathTo(fd.dataset.find);if(fd.dataset.cell)S.push(fd.dataset.cell);render();const w=$('.flow');w.scrollLeft=w.scrollWidth}
+else if(t.id=='shade'||t.closest('[data-shut]'))shut();else if(t.closest('#side [data-go]'))setTimeout(shut)},true);
