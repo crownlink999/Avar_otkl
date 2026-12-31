@@ -96,13 +96,13 @@ for r in openpyxl.load_workbook(rs,data_only=True).active.iter_rows(values_only=
         if mw>0 and cur: cur['gk']=mw
         if mw>0: extra.append({'t':1,'name':'Компрессор ГКУ: '+(a or e),'s':sec,'mw':mw})
     if re.search(r'[МСC]ПГУ',e) and num(f)>0: extra.append({'t':2,'name':e,'s':sec,'mw':round(f,3)})
-miss=0
+miss=0;UN=[]
 for r in list(openpyxl.load_workbook(ws,read_only=True,data_only=True)['TOTAL WELLS'].iter_rows(values_only=True))[4:]:
     if r[3] in (None,'') or num(r[6])<=0: continue
     s=key(r[89]);n=re.search(r'\d+',str(r[90]))
     c=cells.get(f'{s}|{int(n[0])}') if s and n else None
     if c: c['w'].append([str(r[3]),str(r[5]),round(num(r[6]),1),round(num(r[7]),2),round(num(r[8]))])
-    else: miss+=1
+    else: miss+=1;UN.append([str(r[3]),str(r[5]),round(num(r[6]),1),round(num(r[7]),2),round(num(r[8]))])
 for c in cells.values():
     c['cdn']=next((k for k,v in CDN.items() if any(x in c['s'] for x in v)),'Север')
     pg=sum(v for n,v in c['obj'] if re.search(r'ПГУ',n))
@@ -165,6 +165,32 @@ for x in data['cons']: t[x[2]]=round(t.get(x[2],0)+x[3],2)
 print(t,round(sum(t.values()),2))
 for k,v in data['src'].items(): print(k,v,round(sum(x[3] for x in data['cons'] if x[0]==k),2))
 print('ячеек',len(data['cells']),'скв',sum(len(c['w']) for c in data['cells']),'без ячейки',miss,'ГКУ/ПГУ',len(extra),round(sum(x['mw'] for x in extra),2),'МВт ряды',round(sum(c['wmw'] for c in data['cells']),2))
+if len(sys.argv)>6:
+    sys.path.insert(0,__file__.rsplit('/',1)[0]);import schema
+    def sk(t):
+        t=str(t).lower().replace('восток 1','восток-1').replace('восток 2','восток-2')
+        return 'УРПС' if 'урпс' in t else key(t)
+    X=schema.parse(sys.argv[6],sk)
+    name={sk(b):b for b in data['tree']}
+    wid=lambda w:(re.match(r'\d+',w) or [w])[0]
+    W={}
+    for (b,n),c in X.items():
+        for w in c['t']: W.setdefault(w,(b,n))
+    add={};still=0
+    for u in UN:
+        p=W.get(wid(u[0]));b=p and name.get(p[0])
+        if b and (b=='ПС Восток-1' or any(c['n']==p[1] for c in data['tree'][b]['c'])): add.setdefault(b+'|'+p[1],[]).append(u+[1])
+        else: still+=1
+    diff=[]
+    for c in cells.values():
+        for w in c['w']:
+            p=W.get(wid(w[0]));k=sk(c['s'])
+            if p and not any(q==(k,str(c['n'])) and wid(w[0]) in v['t'] for q,v in X.items()): diff.append([w[0],c['s'],str(c['n']),name.get(p[0],p[0]),p[1],w[3]])
+    info={name[b]+'|'+n:c for (b,n),c in X.items() if b in name}
+    data['x']={'add':add,'still':still,'diff':diff,'info':info,
+      'via':{name[k]:v for k,v in {'КРУН №1 Восток-1'.lower():'9, 19','КРУН №2 Восток-1'.lower():'8, 24','КРУН №3 Восток-1'.lower():'7, 21','ПС ппг-3':'3, 23','ПС ппг-4':'5, 25'}.items() for k in [sk(k)] if k in name},
+      'gku':[[name.get(sk(b),b),g,n] for b,g,n in [('крун №1 запад',12,['5','16']),('крун №2 ппг',16,['5','12']),('крун №3 ппг',27,['4','14']),('пс восток-1',30,['7','21']),('крун №1 восток-2',31,['7','10']),('пс восток-2',32,['104','204']),('крун №2 птв',34,['6','9'])]]}
+    print('схема: добавлено скважин',sum(map(len,add.values())),'не нашлись',still,'расхождений',len(diff),'via',len(data['x']['via']))
 js="""const c=require('crypto'),s=c.randomBytes(16),i=c.randomBytes(12),k=c.pbkdf2Sync(process.argv[1],s,400000,32,'sha256'),a=c.createCipheriv('aes-256-gcm',k,i);
 const d=Buffer.concat([a.update(require('fs').readFileSync(0)),a.final(),a.getAuthTag()]);process.stdout.write(JSON.stringify({s:s.toString('base64'),i:i.toString('base64'),d:d.toString('base64')}))"""
 open('data.enc.json','wb').write(subprocess.run(['node','-e',js,pin],input=json.dumps(data,ensure_ascii=False).encode(),capture_output=True,check=True).stdout)

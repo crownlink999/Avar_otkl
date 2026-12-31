@@ -1,5 +1,5 @@
 const AF=[[0.71477, 0.01321, 93.75196], [0.00026, 0.72523, 81.51787]];
-function jump(b,cell,q){S=pathTo(b);if(cell){const c=D.tree[b].c.find(c=>b+'#'+c.n+c.name==cell);if(c&&isDns(c))S.push('dns');S.push(cell)}U.v='tree';save();render();
+function jump(b,cell,q){S=pathTo(b);if(cell){const c=D.tree[b].c.find(c=>b+'#'+c.n+c.name==cell);if(c&&isDns(c))S.push('dns');const g=c&&gkuOf(b,c.n);if(g)S.push('gku'+g[1]);S.push(cell)}U.v='tree';save();render();
 const n=s=>s.toLowerCase().replace(/ё/g,'е').replace(/циц/g,'цит'),k=n(q.trim());const last=[...document.querySelectorAll('.flow .col')];
 let hit=k.length>1?last.flatMap(c=>[...c.querySelectorAll('.nd:not(.on)')]).filter(e=>n(e.querySelector('b').innerText).includes(k)):[];
 if(!hit.length){const on=document.querySelectorAll('.nd.on');hit=[on[on.length-1]]}hit.forEach(e=>e.classList.add('flash'));setTimeout(()=>hit[hit.length-1].scrollIntoView({block:'center',inline:'center',behavior:'smooth'}),60)}

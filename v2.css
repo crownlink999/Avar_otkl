@@ -60,3 +60,6 @@ body{font-size:13px}.big{font-size:30px}.k b{font-size:21px}.card h3{font-size:1
 .fvp .nd b{font-size:14px}.fvp .nd strong{font-size:17px}.fvp .nd small{font-size:11px}.fvp .col:last-child .nd span small{-webkit-line-clamp:3}
 }
 @media(max-width:700px){.bar{padding:8px 2px}.bar .seg{width:100%;justify-content:space-between;gap:0}.bar button{font-size:11.5px;padding:8px 4px}}
+.pb,.oil i{transform-origin:left}
+@media(hover:hover){.card:hover,.rk:hover,.kc:hover,.fvp .nd:not(.on):hover{background-image:radial-gradient(240px circle at var(--mx) var(--my),#5eead422,transparent 70%)}}
+.ver{flex-wrap:nowrap}.ver button.on{background:linear-gradient(90deg,#0ea5e9,#8b5cf6)}@media(max-width:600px){.top{flex-wrap:wrap}.ver button{font-size:11px;padding:5px 8px}}

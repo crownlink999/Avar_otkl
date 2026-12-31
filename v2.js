@@ -31,7 +31,7 @@ cn=function(b,c){const w=D.cells.find(x=>x.s==b&&x.n==c.n),wl=()=>[...w.w].sort(
 const many=c.obj.length>1,row=w?`${w.w.length} скв · ${f(oil(w),0)} т/сут`:'';
 const objs=()=>{const l=c.obj.map((o,i)=>({id:b+c.n+'o'+i,t:o,s:isRow(o)&&w?row:'объект',v:c.om?.[i],k:isRow(o)&&w?wl:null,wr:1}));if(w&&!c.obj.some(isRow))l.push({id:b+c.n+'r',t:'Ряд скважин',s:row,v:null,k:wl,wr:1});return l};
 return{id:b+'#'+c.n+c.name,t:'яч. '+c.n,s:[c.obj.join(' — ')||c.name,row].filter(Boolean).join(' · '),v:c.mw,hot:w&&hi(w).length,wr:1,k:many?objs:w?wl:null}};
-const under=b=>{const x=D.tree[b],kids=uniq(x.c.flatMap(c=>c.to));return[...kids.map(k=>({...bn(k),s:'КРУН / секция · через яч. '+uniq(x.c.filter(c=>c.to.includes(k)).map(c=>c.n)).join(', '),wr:1,k:()=>under(k)})),...x.c.filter(c=>!c.to.length).map(c=>cn(b,c)).sort((p,q)=>q.v-p.v)]};
+const under=b=>{const x=D.tree[b],kids=uniq(x.c.flatMap(c=>c.to));return[...kids.map(k=>({...bn(k),s:'КРУН / секция · через яч. '+(D.tree[k].via||uniq(x.c.filter(c=>c.to.includes(k)).map(c=>c.n)).join(', ')),wr:1,k:()=>under(k)})),...x.c.filter(c=>!c.to.length).map(c=>cn(b,c)).sort((p,q)=>q.v-p.v)]};
 const ps=b=>({...bn(b),s:'подстанция',k:()=>under1(b)});
 pathTo=b=>{const p=[];for(let x=b;x;x=D.tree[x].p)p.unshift(x);if(U.tm=='zone')p.unshift(zr(p[0]));return p};
 const list=l=>l.map(ps).sort((x,y)=>y.v-x.v);
@@ -52,4 +52,4 @@ const isDns=c=>!c.to.length&&c.obj.some(o=>/ДНС/.test(o)&&!/БКНС/.test(o)
 function dnsMW(){return sum(D.cons.filter(x=>/ДНС/.test(x[1])&&!/БКНС/.test(x[1])),x=>x[3])}
 const under0=under;
 const dnsNode=b=>{const l=D.tree[b].c.filter(isDns);return{id:'dns',t:'ДНС-2',s:'объект ЦДН-2 · яч. '+l.map(c=>c.n).join(', '),v:dnsMW(),wr:1,k:()=>l.map(c=>cn(b,c)).sort((p,q)=>q.v-p.v)}};
-const under1=b=>{const r=under0(b),d=D.tree[b].c.filter(isDns);if(!d.length)return r;const ids=d.map(c=>b+'#'+c.n+c.name);return[dnsNode(b),...r.filter(x=>!ids.includes(x.id))]};
+let under1=b=>{const r=under0(b),d=D.tree[b].c.filter(isDns);if(!d.length)return r;const ids=d.map(c=>b+'#'+c.n+c.name);return[dnsNode(b),...r.filter(x=>!ids.includes(x.id))]};
