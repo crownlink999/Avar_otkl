@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """build.py 'Well Status.xlsx' 'Расход ЭЭ.xlsx' КОД  -> data.enc.json (исходники в репозиторий не класть)"""
 import sys,re,json,subprocess,openpyxl
-ws,rs,pin=sys.argv[1:4]  # далее: план ограничения.xlsx карта.jpg
+ws,rs,pin=sys.argv[1:4]  # далее: план ограничения.xlsx карта(map.json от build_map.py)
 def key(s):
     s=str(s).lower().replace('ё','е')
     p=next((v for k,v in [('запад','запад'),('восток-1','восток-1'),('восток-2','восток-2'),('ппг-3','ппг-3'),('ппг-4','ппг-4'),('ппг','ппг'),('птв','птв'),('север','север'),('каражанбас','каражанбас-2')] if k in s),None)
@@ -129,7 +129,7 @@ def queues(path):
             q['rows'].append({'t':t,'board':board,'k':key(board) if m else None,'cells':re.findall(r'\d+',m[1]) if m else [],'skv':int(n[1]) if n else None,'cdn':z[0] if z else '','note':note,'mw':r[4] if isinstance(r[4],(int,float)) else None})
         else: q['notes'].append(t)
     return Q
-mp={'img':__import__('base64').b64encode(open(sys.argv[5],'rb').read()).decode()}
+mp=json.load(open(sys.argv[5]))
 def actual(Q,T):
     rows=list(openpyxl.load_workbook(rs,data_only=True).active.iter_rows(values_only=True))
     gk={};pg={};pumps=[]

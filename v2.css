@@ -15,3 +15,7 @@
 @media(max-width:900px){.k4{grid-template-columns:1fr 1fr}.m2,.m3{grid-template-columns:1fr}.k b{font-size:26px}}
 @media(min-width:1000px){.bar{box-sizing:border-box}#land{display:none}.top{gap:8px}.top .seg{flex-wrap:nowrap}.top button{padding:6px 8px;font-size:13px}.inl small{display:none}.brand{font-size:16px}}
 .flow>div{width:250px}.nd.wr{height:auto;min-height:54px;white-space:normal}.nd.wr b,.nd.wr small{overflow:visible;overflow-wrap:anywhere}.nd>strong{flex:none}
+.atlas{display:block;width:100%;border-radius:8px}.atlas text{text-anchor:middle;font:700 11px Manrope,sans-serif;}.atlas text.t{fill:#e6eefb}.atlas .v{font-size:12px;font-weight:800}.atlas text.z{font-size:17px;font-weight:800}.atlas text.g{font-size:10px;font-weight:800;fill:#111}.atlas text.sea{font-size:16px;letter-spacing:6px;fill:#7dd3fc}.atlas .z,.atlas .v,.atlas .g,.atlas .sea{fill-opacity:1}.atlas .ap{cursor:pointer}
+.atlas text.z[fill="#22c55e"]{fill:#22c55e}.atlas text.z[fill="#0ea5e9"]{fill:#38bdf8}.atlas text.z[fill="#a855f7"]{fill:#c084fc}
+.nd.flash{outline:3px solid #facc15;animation:fl 1s 3}@keyframes fl{50%{outline-color:transparent}}
+.g.m3{grid-template-columns:1fr 1fr}@media(max-width:900px){.g.m3{grid-template-columns:1fr}}
