@@ -114,3 +114,7 @@ html:has(body.x-on){background:var(--bg)}body.x-on{background:transparent}
 @media(hover:hover){.xr .x-row:hover,.xr .x-stat:hover,.xr .x-act:hover{background-image:radial-gradient(220px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--x-ink) 16%,transparent),transparent 70%),linear-gradient(150deg,color-mix(in srgb,var(--x-ink) 7%,transparent),color-mix(in srgb,var(--x-card) 80%,transparent) 50%)}}
 .xr #look{display:inline-block}
 @media(min-width:1000px){.top .x-back{padding:6px 6px;font-size:12px}.top:has(.x-back){gap:4px}}
+.fleg{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0;font-weight:700;font-size:13px}.fleg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px}
+.fbox{overflow-x:auto}.fmap,.daisy{display:block;width:100%;margin:0 auto}.fmap{border-radius:16px}.fmap text,.daisy text{text-anchor:middle;fill:#fff;font:800 13px Manrope,sans-serif}.daisy .s{font-size:11px;font-weight:700}.daisy .big_mw{font-size:26px}.fmap .nm{font-size:16px;paint-order:stroke;stroke:#0a1424;stroke-width:5px}.fmap g,.daisy g{cursor:pointer}
+.core{fill:#0f172a;stroke:#2fd3c0;stroke-width:4}.fcard{background:var(--x-card);border:1px solid var(--x-line);border-radius:16px;padding:12px;margin:12px 0;scroll-margin-top:10px}.fcard h3{display:flex;justify-content:space-between;gap:8px;margin:0 0 6px}.fcard h3 b{color:var(--x-em)}.fnote{color:var(--x-mut);font-size:13px}
+@media(max-width:700px){.fbox .daisy{min-width:640px}.fmap{min-width:560px}}

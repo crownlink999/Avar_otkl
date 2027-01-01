@@ -199,12 +199,12 @@ function toExcel(){const go=()=>{const r=report();if(!r.sec.length)return toast(
 if(window.XLSX)return go();const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js';s.onload=go;s.onerror=()=>toast('Для Excel нужен интернет');document.head.append(s)}
 
 /* ---------- каркас ---------- */
-const TABS=[['live','Поток','⚡'],['off','Отключить','⏻'],['oil','Нефть','◆'],['geo','Карта','◎'],['classic','Таблицы','☰']];
+const TABS=[['flower','Ромашки','✿'],['live','Поток','⚡'],['off','Отключить','⏻'],['oil','Нефть','◆'],['geo','Карта','◎'],['classic','Таблицы','☰']];
 function counts(){if(RM.matches)return;document.querySelectorAll('.xr [data-count]').forEach(el=>{const v=+el.dataset.count,d=+el.dataset.d,t0=performance.now();el.textContent=f(0,d);const step=t=>{const k=Math.min(1,(t-t0)/900);el.textContent=f(v*(1-Math.pow(1-k,4)),d);if(k<1&&el.isConnected)requestAnimationFrame(step)};requestAnimationFrame(step);setTimeout(()=>{if(el.isConnected)el.textContent=f(v,d)},1100)})}
 function mount(){scenes=[];cityScene();starScene();busScene();run()}
-function draw(){if(!TABS.some(t=>t[0]==U.xv))U.xv='live';
+function draw(){if(!U.fl){U.fl=1;U.xv='flower';save()}if(!TABS.some(t=>t[0]==U.xv))U.xv='live';
 const v=U.xv,key=[v,v=='live'?F:''].join(),fresh=key!=shownKey;shownKey=key;
-const body={live:liveView,off:offView,oil:oilView,geo:geoView}[v]();
+const body={flower:flowerView,live:liveView,off:offView,oil:oilView,geo:geoView}[v]();
 document.body.classList.add('x-on');
 $('#app').innerHTML=`<div class="xr${fresh?' fresh':''}"><header class="x-top"><div class="x-brand"><i></i>Энергия <b>Каражанбаса</b><small>${esc(D.date)}</small></div><span class="seg ver">${chips('ver',[['o','Текущая'],['x','✦ Со схемой']])}</span><div class="x-tools"><button id="look" title="Тема и размер">◐</button><button data-z="photo" title="Копировать как фото">📷</button><button data-z="excel" title="Скачать Excel">📊</button><button id="reload" title="Обновить">↻</button><button id="land" title="Альбомный вид">⟳</button></div></header>
 <div class="x-search"><input id="x-find" type="search" placeholder="Найти: ЦИТС, скважина, яч 12, Восток…" autocomplete="off"><div id="x-res"></div></div>
