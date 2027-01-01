@@ -48,7 +48,7 @@ document.addEventListener('input',e=>{if(e.target.id!='find')return;const n=s=>s
 $('#res').innerHTML=r.slice(0,20).map(x=>li(x[0],'›',`data-find="${x[1]}" data-cell="${x[2]}"`)).join('')||(q.length>1?'<small>Не найдено</small>':'')});
 addEventListener('click',e=>{if(e.target.closest('[data-k=tm]'))S=[]},true);
 
-const isDns=c=>!c.to.length&&c.obj.some(o=>/ДНС/.test(o)&&!/БКНС/.test(o));
+const isDns=c=>(!c.to.length||c.to[0].includes('ДНС'))&&c.obj.some(o=>/ДНС/.test(o)&&!/БКНС/.test(o));
 function dnsMW(){return sum(D.cons.filter(x=>/ДНС/.test(x[1])&&!/БКНС/.test(x[1])),x=>x[3])}
 const under0=under;
 const dnsNode=b=>{const l=D.tree[b].c.filter(isDns);return{id:'dns',t:'ДНС-2',s:'объект ЦДН-2 · яч. '+l.map(c=>c.n).join(', '),v:dnsMW(),wr:1,k:()=>l.map(c=>cn(b,c)).sort((p,q)=>q.v-p.v)}};
