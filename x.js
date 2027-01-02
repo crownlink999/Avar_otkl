@@ -199,7 +199,7 @@ function toExcel(){const go=()=>{const r=report();if(!r.sec.length)return toast(
 if(window.XLSX)return go();const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js';s.onload=go;s.onerror=()=>toast('Для Excel нужен интернет');document.head.append(s)}
 
 /* ---------- каркас ---------- */
-const TABS=[['flower','Ромашки','✿'],['live','Поток','⚡'],['off','Отключить','⏻'],['oil','Нефть','◆'],['geo','Карта','◎'],['classic','Таблицы','☰']];
+const TABS=[['flower','Штаб','◉'],['live','Поток','⚡'],['off','Отключить','⏻'],['oil','Нефть','◆'],['geo','Карта','◎'],['classic','Таблицы','☰']];
 function counts(){if(RM.matches)return;document.querySelectorAll('.xr [data-count]').forEach(el=>{const v=+el.dataset.count,d=+el.dataset.d,t0=performance.now();el.textContent=f(0,d);const step=t=>{const k=Math.min(1,(t-t0)/900);el.textContent=f(v*(1-Math.pow(1-k,4)),d);if(k<1&&el.isConnected)requestAnimationFrame(step)};requestAnimationFrame(step);setTimeout(()=>{if(el.isConnected)el.textContent=f(v,d)},1100)})}
 function mount(){scenes=[];cityScene();starScene();busScene();run()}
 function draw(){if(!U.fl){U.fl=1;U.xv='flower';save()}if(!TABS.some(t=>t[0]==U.xv))U.xv='live';
